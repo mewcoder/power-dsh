@@ -27,10 +27,6 @@ interface Preferences {
   notificationSoundEnabled: boolean;
   notificationSound: string;
   personalizationEnabled: boolean;
-  memoryEnabled: boolean;
-  memoryAutoCapture: boolean;
-  memoryGlobalEnabled: boolean;
-  memoryWorkspaceEnabled: boolean;
   historySearchEnabled: boolean;
   skillManagerEnabled: boolean;
   disabledSkills: DisabledSkillPreference[];
@@ -71,7 +67,7 @@ interface LiveValue<T> {
   get(): T;
 }
 type LivePreferences = { [K in PreferenceKey]: LiveValue<Preferences[K]>; };
-type FeatureId = 'version-display' | 'appearance-shortcut' | 'refresh-button' | 'restart-button' | 'task-models' | 'home-whale' | 'notifications' | 'personalization' | 'skills' | 'mcp' | 'account-blocking' | 'search-blocking' | 'telemetry-blocking' | 'todo-blocking' | 'plan-blocking' | 'goal-blocking' | 'double-click-rename' | 'thinking-effort' | 'flowing-background' | 'archive' | 'usage-stats' | 'projects' | 'wallpaper' | 'plugin-updates' | 'standalone-page' | 'search-popup' | 'memory' | 'history-search' | 'web-search';
+type FeatureId = 'version-display' | 'appearance-shortcut' | 'refresh-button' | 'restart-button' | 'task-models' | 'home-whale' | 'notifications' | 'personalization' | 'skills' | 'mcp' | 'account-blocking' | 'search-blocking' | 'telemetry-blocking' | 'todo-blocking' | 'plan-blocking' | 'goal-blocking' | 'double-click-rename' | 'thinking-effort' | 'flowing-background' | 'archive' | 'usage-stats' | 'projects' | 'wallpaper' | 'plugin-updates' | 'standalone-page' | 'search-popup' | 'history-search' | 'web-search';
 type FeatureCategory = 'general' | 'interface' | 'enhance' | 'management' | 'simplify' | 'other';
 interface FeatureDefinition {
   readonly id: FeatureId;
@@ -489,96 +485,6 @@ interface ProjectCatalog {
   /** Native registry order, so manual sorting mirrors the sidebar. */
   projects: ProjectRow[];
 }
-type MemoryType = 'user' | 'feedback' | 'project' | 'reference';
-interface MemoryEntry {
-  id: string;
-  name: string;
-  description: string;
-  type: MemoryType;
-  created: string;
-  updated: string;
-  originSessionId: string;
-  revision: string;
-  invalid: boolean;
-}
-interface MemorySource {
-  sessionId: string;
-  seq: number;
-  time: number;
-  hash: string;
-}
-interface MemoryDetail extends MemoryEntry {
-  content: string;
-  source?: MemorySource | null;
-}
-interface MemorySourceMessage {
-  seq: number;
-  time: number;
-  role: 'user' | 'assistant';
-  text: string;
-  target: boolean;
-  offset: number;
-  nextOffset: number | null;
-  length: number;
-}
-interface MemorySourceResult {
-  available: boolean;
-  historical?: boolean;
-  reason: '' | 'not-recorded' | 'unavailable' | 'not-found' | 'changed' | 'workspace';
-  source: MemorySource | null;
-  messages: MemorySourceMessage[];
-}
-interface MemoryFileDetail extends MemoryDetail {
-  path: string;
-}
-interface MemoryScope {
-  id: string;
-  cwd: string;
-  revision: string;
-  complete: boolean;
-  entries: MemoryEntry[];
-}
-interface MemoryCatalog {
-  path: string;
-  available: boolean;
-  error: string;
-  scopes: MemoryScope[];
-}
-interface MemoryWriteResult {
-  indexUpdated: boolean;
-}
-interface MemoryModel {
-  provider: string;
-  model: string;
-  reasoningEffort?: string;
-}
-interface ModelEffortOption {
-  id: string;
-  label: string;
-}
-interface MemoryModels {
-  models: (MemoryModel & {
-    label: string;
-    efforts: ModelEffortOption[];
-  })[];
-  default: MemoryModel | null;
-}
-interface MemoryCleanupChange {
-  before: MemoryDetail;
-  description: string;
-  content: string;
-  removed: MemoryDetail[];
-  reason: string;
-}
-interface MemoryCleanupPreview {
-  token: string;
-  scope: string;
-  revision: string;
-  changes: MemoryCleanupChange[];
-}
-interface MemoryCleanupResult extends MemoryWriteResult {
-  backup: string;
-}
 /** One content-search hit: a session id plus a bounded snippet centered on the match. */
 interface SearchContentHit {
   sessionId: string;
@@ -628,6 +534,10 @@ interface TaskModelSelection {
   provider: string;
   model: string;
   reasoningEffort?: string;
+}
+interface ModelEffortOption {
+  id: string;
+  label: string;
 }
 interface TaskModelOption {
   provider: string;
@@ -692,16 +602,6 @@ type WebSearchQuota = {
 interface PowerDshMethods {
   readTaskModels(): Promise<TaskModelCatalog>;
   saveTaskModel(id: string, selection: string, revision: string): Promise<TaskModelCatalog>;
-  memoryCleanupModels(): Promise<MemoryModels>;
-  prepareMemoryCleanup(scope: string, model: string, token: string): Promise<MemoryCleanupPreview>;
-  cancelMemoryCleanup(token: string): Promise<boolean>;
-  applyMemoryCleanup(token: string): Promise<MemoryCleanupResult>;
-  listMemoryEntries(): Promise<MemoryCatalog>;
-  readMemoryEntry(scope: string, id: string): Promise<MemoryFileDetail>;
-  readMemorySource(scope: string, id: string, revision: string, offset: string): Promise<MemorySourceResult>;
-  deleteMemoryEntry(scope: string, id: string, revision: string): Promise<MemoryWriteResult>;
-  clearMemoryScope(scope: string, revision: string): Promise<MemoryWriteResult>;
-  openMemoryFolder(scope: string): Promise<boolean>;
   restartStatus(): Promise<RestartStatus>;
   restartApp(): Promise<RestartAccepted>;
   restartAfterUpdate(): Promise<RestartAccepted>;

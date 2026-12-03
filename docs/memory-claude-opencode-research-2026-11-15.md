@@ -1,6 +1,6 @@
 # Claude Code 与 OpenCode 记忆机制补充研究
 
-核对日期：2026-11-15（Asia/Shanghai）。补充[上一轮研究](memory-research-2026-11-14.md)，实现现状以[记忆主 Spec](../src/features/memory/spec.md)为准。本次只研究，不修改功能、配置或本机记忆，不安装、执行参考插件。
+核对日期：2026-11-15（Asia/Shanghai）。补充[上一轮研究](memory-research-2026-11-14.md)。本次只研究，不修改功能、配置或本机记忆，不安装、执行参考插件。
 
 同日另补[Codex 开源源码核验](memory-codex-source-research-2026-11-15.md)：该产品采用会话提取＋批量整合，V1／V2 产物不同，不将本篇 Claude Code 的单条文件方案推广为所有产品的统一机制。
 

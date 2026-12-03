@@ -4,14 +4,14 @@ import { mount, descendants } from '../../../../tests/helpers/client-fixture.mjs
 import { locales } from '../locales.ts';
 import { configFields } from '../config.ts';
 
-test('the independent experimental switch persists through the shared form without enabling memory or popup search', async t => {
+test('the independent experimental switch persists through the shared form without enabling popup search', async t => {
   const writes = [];
   const app = await mount({ featureIds: ['history-search'], formReply: async (field, value) => {
     writes.push({ field, value });
     return true;
   } });
   t.after(() => app.unmount());
-  app.set({ historySearchEnabled: false, memoryEnabled: false, searchPopupEnabled: false });
+  app.set({ historySearchEnabled: false, searchPopupEnabled: false });
   app.selectSettingsTab('enhancements');
   const control = () => descendants(app.renderSettings()).find(node => node.props.role === 'switch');
   assert.equal(control().props['aria-checked'], false);
@@ -22,7 +22,6 @@ test('the independent experimental switch persists through the shared form witho
   assert.equal(control().props['aria-checked'], true);
   assert.deepEqual(writes, [{ field: 'historySearchEnabled', value: true }]);
   const snapshot = app.settingsProps().source.getSnapshot();
-  assert.equal(snapshot.value.memoryEnabled, false);
   assert.equal(snapshot.value.searchPopupEnabled, false);
 });
 

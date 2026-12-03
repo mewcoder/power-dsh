@@ -403,41 +403,6 @@ export interface ProjectCatalog {
   /** Native registry order, so manual sorting mirrors the sidebar. */
   projects: ProjectRow[];
 }
-export type MemoryType = 'user' | 'feedback' | 'project' | 'reference';
-export interface MemoryEntry {
-  id: string; name: string; description: string; type: MemoryType;
-  created: string; updated: string; originSessionId: string; revision: string; invalid: boolean;
-}
-export interface MemorySource { sessionId: string; seq: number; time: number; hash: string }
-export interface MemoryDetail extends MemoryEntry {
-  content: string; source?: MemorySource | null;
-}
-export interface MemorySourceMessage {
-  seq: number; time: number; role: 'user' | 'assistant'; text: string;
-  target: boolean; offset: number; nextOffset: number | null; length: number;
-}
-export interface MemorySourceResult {
-  available: boolean;
-  historical?: boolean;
-  reason: '' | 'not-recorded' | 'unavailable' | 'not-found' | 'changed' | 'workspace';
-  source: MemorySource | null; messages: MemorySourceMessage[];
-}
-export interface MemoryFileDetail extends MemoryDetail { path: string }
-export interface MemoryScope {
-  id: string; cwd: string; revision: string; complete: boolean; entries: MemoryEntry[];
-}
-export interface MemoryCatalog { path: string; available: boolean; error: string; scopes: MemoryScope[] }
-export interface MemoryWriteResult { indexUpdated: boolean }
-export interface MemoryModel { provider: string; model: string; reasoningEffort?: string }
-export interface ModelEffortOption { id: string; label: string }
-export interface MemoryModels { models: (MemoryModel & { label: string; efforts: ModelEffortOption[] })[]; default: MemoryModel | null }
-export interface MemoryCleanupChange {
-  before: MemoryDetail; description: string; content: string; removed: MemoryDetail[]; reason: string;
-}
-export interface MemoryCleanupPreview {
-  token: string; scope: string; revision: string; changes: MemoryCleanupChange[];
-}
-export interface MemoryCleanupResult extends MemoryWriteResult { backup: string }
 
 /** One content-search hit: a session id plus a bounded snippet centered on the match. */
 export interface SearchContentHit {
@@ -486,6 +451,7 @@ export interface WebSearchCatalog {
 }
 /** One key-verification call against one backend. */
 export interface TaskModelSelection { provider: string; model: string; reasoningEffort?: string }
+export interface ModelEffortOption { id: string; label: string }
 export interface TaskModelOption { provider: string; model: string; label: string; efforts: ModelEffortOption[] }
 export interface TaskModelRow {
   id: string; title: string; target: 'new' | 'new_once' | 'session'; status: string;

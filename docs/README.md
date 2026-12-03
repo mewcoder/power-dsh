@@ -41,7 +41,6 @@
 | [技能管理](../src/features/skills/spec.md) | 全局与逐项目分组、目录堆叠展示、多来源导入、仅对 DSH 生效的启停 |
 | [MCP 管理](../src/features/mcp/spec.md) | 全局服务器、原生启停、真实连接状态与只读测试连接、工具列表与脱敏详情 |
 | [全局指令](../src/features/personalization/spec.md) | 全局指令编辑、原生文件保存与入口关闭行为 |
-| [记忆](../src/features/memory/spec.md) | 全局与项目长期记忆、显式／自动记录、模型工具、索引注入、当前消息出处及查看／删除管理 |
 | [历史对话检索（实验性）](../src/features/history-search/spec.md) | 独立开关允许 AI 按需搜索当前项目历史聊天、读取原文及前后文并返回消息出处 |
 | [第三方网页搜索](../src/features/web-search/spec.md) | 「功能」分类的独立开关与「网页搜索与获取」页，把 Tavily／Firecrawl／TinyFish／Exa 注册为原生 `web` 提供方，按顺序回退、密钥存入凭据库、可测试单个后端 |
 | [归档](../src/features/archive/spec.md) | 归档会话的可折叠分组列表（含工作区路径）、搜索、排序、工作区筛选与恢复、永久删除与自动归档 |
@@ -62,8 +61,8 @@
 | 资料 | 用途与边界 |
 | --- | --- |
 | [首版兼容性调查](compatibility-audit.md) | 同类插件声明、官方标签差异、隔离 SDK 与 Host 装配结果；正式支持范围以[版本兼容性](compatibility.md)为准 |
-| [Claude Code／OpenCode 记忆补充研究](memory-claude-opencode-research-2026-11-15.md) | 固定版本对比文件粒度、索引、保存与整理；研究建议不代替记忆主 Spec |
-| [Codex 开源记忆源码核验](memory-codex-source-research-2026-11-15.md) | V1／V2、会话提取与批量整合、使用记录及保留策略；源码研究不代替本功能验收 |
+| [Claude Code／OpenCode 记忆补充研究](memory-claude-opencode-research-2026-11-15.md) | 固定版本对比文件粒度、索引、保存与整理 |
+| [Codex 开源记忆源码核验](memory-codex-source-research-2026-11-15.md) | V1／V2、会话提取与批量整合、使用记录及保留策略 |
 | [AI 编码产品功能调研](competitive-research-2026-11-16.md) | 25 个竞品的功能共性矩阵、回滚实现差异与市场空位；文档级调研，不构成实现授权 |
 | [网页搜索与抓取后端免费额度调研](web-search-free-tier-research-2026-11-16.md) | 各搜索／抓取服务的官方免费额度、端点与认证、免密钥模式、排除清单与实测记录；选型依据，不代替主 Spec |
 | [更新日志](../CHANGELOG.md) | 已有版本记录、待发布功能、用户可感知变化与升级说明 |

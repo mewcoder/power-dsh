@@ -226,16 +226,9 @@ export async function mount({ featureIds, localeLanguage, restartStatus = { supp
   let edge = 280;
   let settings = { status: 'ready', writable, value: { notificationMode: 'background', blockDoubleClickRename: false, notificationsEnabled: false, notificationSoundEnabled: true, notificationSound: 'default', blockTodo: false, blockPlan: false, blockGoal: false, showThemeSwitcher: false, personalizationEnabled: false, skillManagerEnabled: false, mcpManagerEnabled: false, globalPrompt: '', thinkingEffortGlyph: 'arc', standalonePageEnabled: false, flowingBackgroundKind: 'pattern', flowingBackgroundOpacity: 100, flowingBackgroundBlur: 0, autoArchiveDays: 0, searchPopupEnabled: false, searchEnhanceEnabled: false } };
   let theme = { preference: 'system' };
-  settings.value = { ...settings.value, memoryEnabled: false, memoryAutoCapture: true, memoryGlobalEnabled: true,
-    memoryWorkspaceEnabled: true };
   const calls = [];
   const rpcCalls = [];
-  const memoryCalls = [];
   let taskModelsReply = { ok: true, value: { revision: '{}', tasks: [], models: [] } };
-  let memoryReply = async method => method === 'listMemoryEntries'
-    ? { ok: true, value: { path: '/test/dsh/power-dsh/memory', available: true, error: '',
-      scopes: [{ id: 'global', cwd: '', revision: 'b'.repeat(64), complete: true, entries: [] }] } }
-    : { ok: false, error: { message: 'memoryNotFound' } };
   const fileWrites = [];
   let skillWorkspaceReads = 0;
   const skillReads = [];
@@ -814,11 +807,6 @@ export async function mount({ featureIds, localeLanguage, restartStatus = { supp
             fileVersion++;
             return { ok: true, value: fileValue() };
           }
-          if (['listMemoryEntries', 'readMemoryEntry', 'readMemorySource', 'deleteMemoryEntry', 'clearMemoryScope', 'openMemoryFolder',
-            'memoryCleanupModels', 'prepareMemoryCleanup', 'cancelMemoryCleanup', 'applyMemoryCleanup'].includes(descriptor.method)) {
-            memoryCalls.push({ method: descriptor.method, args: rpcArgs });
-            return memoryReply(descriptor.method, rpcArgs);
-          }
           if (descriptor.method === 'readTaskModels') {
             rpcCalls.push({ method: descriptor.method });
             return taskModelsReply;
@@ -882,14 +870,9 @@ export async function mount({ featureIds, localeLanguage, restartStatus = { supp
   };
   await plugin.apply(ctx);
   const app = {
-    memoryCalls,
     setTaskModelsReply(reply) { taskModelsReply = reply; },
     renderTaskModels() {
       return renderComponent(React.createElement(entries.get('settings.section:power-dsh-task-models').component));
-    },
-    setMemoryReply(reply) { memoryReply = reply; },
-    renderMemory(language) {
-      return renderComponent(entries.get('settings.section:power-dsh-memory').component({ t: key => dictionaries.get(language)?.[key] ?? key }));
     },
     setConnectionState(state) { connectionState = state; connectionStateListeners.forEach(fn => fn()); },
     timers,

@@ -1,6 +1,5 @@
 import type { RpcDescriptor } from '../shared/types/protocol.ts';
 import { rpc as taskModelsRpc } from '../features/task-models/rpc.ts';
-import { rpc as memoryRpc } from '../features/memory/rpc.ts';
 import { NOTIFICATION_TRANSPORT_RPC } from '../features/notifications/rpc.ts';
 // Browser-safe aggregation of the feature-owned wire contracts.
 import { ACCOUNT_RPC } from '../features/account-blocking/rpc.ts';
@@ -61,7 +60,6 @@ export function composeRpc<T extends RpcDescriptor[]>(descriptors: T): T {
 
 export const MOD_RPC = composeRpc([
   ...taskModelsRpc,
-  ...memoryRpc,
   READ_PLUGIN_RELEASE_RPC,
   PLUGIN_RUNTIME_VERSION_RPC,
   READ_WEB_SEARCH_RPC, ADD_WEB_SEARCH_SLOT_RPC, REMOVE_WEB_SEARCH_SLOT_RPC, REORDER_WEB_SEARCH_CHAIN_RPC, SAVE_WEB_SEARCH_KEY_RPC, PROBE_WEB_SEARCH_SEARCH_RPC, PROBE_WEB_SEARCH_FETCH_RPC, READ_WEB_SEARCH_QUOTA_RPC,

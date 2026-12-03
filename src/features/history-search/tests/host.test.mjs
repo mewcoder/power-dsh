@@ -75,7 +75,7 @@ test('the experimental toggle registers one tool only when enabled and never rea
   assert.equal(app.reads(), 0);
 });
 
-test('the tool works with memory and search popup absent and refuses callers without a workspace', async t => {
+test('the tool works with the search popup absent and refuses callers without a workspace', async t => {
   const app = fixture(t, { enabled: true });
   const result = await app.execute();
   assert.equal(result.ok, true);

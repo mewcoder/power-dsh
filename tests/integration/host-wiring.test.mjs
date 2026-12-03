@@ -11,7 +11,7 @@ const require = createRequire(import.meta.resolve('@deepseek-ai/dsh-tools'));
 const { Context } = await import(pathToFileURL(require.resolve('@deepseek-ai/cordis')).href);
 const { default: SessionProjectionRegistry } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-session-projection')).href);
 
-async function fixture(t, { hostWorkspace = true, managedId = 'power-dsh' } = {}) {
+async function fixture(t, { hostWorkspace = true, managedId = 'power-dsh', persistedPreferences = {} } = {}) {
   const root = new Context();
   t.after(() => root.fiber.dispose());
   root.reflect.provide('systemPrompt', { tools: () => () => {} });
@@ -73,7 +73,7 @@ async function fixture(t, { hostWorkspace = true, managedId = 'power-dsh' } = {}
   };
   function fixtureMod(ctx) {
     ctx.fiber.entry = { options: { id: managedId } };
-    apply(ctx, config);
+    apply(ctx, { ...persistedPreferences, ...config });
   }
   fixtureMod.inject = inject;
   const fiber = await root.plugin(fixtureMod);
@@ -84,10 +84,16 @@ async function fixture(t, { hostWorkspace = true, managedId = 'power-dsh' } = {}
   return { root, fiber, session, service: root.get('powerDsh'), providers, lookups, writes };
 }
 
-test('the Host exposes no settings tool and preserves preferences for canonical and legacy managed entries', async t => {
+test('the Host ignores retired memory preferences without rewriting canonical or legacy entries', async t => {
+  const persistedPreferences = {
+    memoryEnabled: true, memoryAutoCapture: true, memoryGlobalEnabled: true, memoryWorkspaceEnabled: true,
+  };
+  assert.equal(Config({ ...persistedPreferences, historySearchEnabled: true }).historySearchEnabled.get(), true);
   for (const managedId of ['power-dsh', 'dsh-x-mod', 'dsh-mod']) {
-    const { root, fiber, session, service, providers, writes } = await fixture(t, { managedId });
+    const { root, fiber, session, service, providers, writes } = await fixture(t, { managedId, persistedPreferences });
     assert.equal(Config.dict.blockDoubleClickRename.meta.default, false);
+    assert.equal(root.get('tools').get('power_dsh_memory'), undefined);
+    assert.equal(service.listMemoryEntries, undefined);
     assert.deepEqual(writes, [], 'Loading must not migrate or save an existing managed entry.');
     await fiber.dispose();
     assert.equal(root.get('tools').get('power_dsh_settings'), undefined);
@@ -153,9 +159,6 @@ test('feature-owned RPC methods retain the invocation owner check through the ac
     ['setAccountBlocked', [true]], ['setTelemetryBlocked', [true]],
     ['setTodoBlocked', [true]], ['setPlanBlocked', [true]], ['setGoalBlocked', [true]], ['setSearchBlocked', [true]], ['setSearchPopupEnabled', [true]],
     ['readPersonalization', []], ['savePersonalization', ['text', 'revision']],
-    ['listMemoryEntries', []], ['readMemoryEntry', ['global', 'user/example']],
-    ['deleteMemoryEntry', ['global', 'user/example', 'revision']],
-    ['clearMemoryScope', ['global', 'revision']],
     ['listSkillWorkspaces', []], ['listSkills', ['', '']], ['readSkill', ['', '', 'review']], ['setSkillEnabled', ['', '', 'review', false]],
     ['listMcpServers', []], ['readMcpServer', ['include:browser']], ['setMcpServerEnabled', ['server', false]],
   ]) {
@@ -188,7 +191,6 @@ test('all feature configuration defaults survive composition without a settings 
     blockOfficialAccount: false, blockOfficialSearch: false, blockOfficialTelemetry: false,
     blockTodo: false, blockPlan: false, blockGoal: false, blockDoubleClickRename: false, personalizationEnabled: false,
     skillManagerEnabled: false, mcpManagerEnabled: false, disabledSkills: [],
-    memoryEnabled: false, memoryAutoCapture: true, memoryGlobalEnabled: true, memoryWorkspaceEnabled: true,
     historySearchEnabled: false,
     showThinkingEffortSwitcher: false,
     thinkingEffortGlyph: 'arc',

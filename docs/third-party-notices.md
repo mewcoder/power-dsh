@@ -30,7 +30,7 @@ SOFTWARE.
 
 ## Lucide — ISC
 
-用于内联 SVG：Puzzle、Sparkles、CircleHelp、Cable、Brain、DatabaseZap、Archive、Folder、Folders、ChartColumn。
+用于内联 SVG：Puzzle、Sparkles、CircleHelp、Cable、Archive、Folder、Folders、ChartColumn。
 
 ```text
 ISC License

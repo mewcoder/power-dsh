@@ -1,12 +1,6 @@
 # 架构规范
 
-记忆的消息出处由功能内 `MemorySources` 经可选 `sessionQuery.readSurface` 核验并按需读取，所引消息已移出当前表面时可用公开 `readSession` 回查原始日志，标明历史状态并继续核对 hash。模型不能指定任意来源会话。`MemoryStore` 在同一原子文件中保存当前正文及 seq/time/hash 出处，更新直接替换当前内容，不生成修订快照；列表及提示词索引不携带出处。早期实验文件的历史字段仅原样保留在磁盘，整理沿用既有原件备份。管理详情通过 owner-only `readMemorySource` 读取当前引用，模型 `source` 动作另限制同项目并核对版本；缺失原文不补造。见[记忆 Spec](../src/features/memory/spec.md#消息出处)。
-
-[历史对话检索](../src/features/history-search/spec.md)拥有默认关闭的 `historySearchEnabled`，只注册一个 `power_dsh_history` 模型工具和读取策略。工具通过可选的原生 `sessionQuery.filterSessions` 按需筛选当前项目，优先读取 `readSession` 原始日志，无此能力时兼容 `readSurface`。仅投影用户／助手文本，支持消息时间及角色过滤，结果带消息序号、时间、数据范围和搜索覆盖数量；提示模型续查并检查后续纠正。关闭、服务替换和释放取消旧代际调用。不依赖记忆或搜索弹窗，不跨功能引用实现，不新增索引、持久缓存或后台扫描。
-
-## 长期记忆
-
-[记忆模块](../src/features/memory/spec.md)通过功能内可选 `systemPrompt` 服务注册策略与动态索引，Host 在每步开始前预热缓存，provider 仅读内存。自动记录开关改变策略，日常记录使用对话模型；单一 `power_dsh_memory` 工具完成 list/read/save/forget，list 可查找相关主题，新建时精确查重。页面使用 owner-only RPC 查看、单条删除、打开存储目录及手动整理。整理复用公开 `sessionController.modelCatalog()` 与 `llm.stream()`，模型只提建议，无文件工具权限；完整预览保存在 Host 内存，确认后重新验证作用域版本，备份与恢复日志保护批量修改。生成和取消不占用共享操作队列，存储修改仍串行。`MemoryStore` 独占 `$DSH_HOME/power-dsh/memory/` 的文件写入，备份独立位于 `power-dsh/memory-backups/`；条目为事实源、索引可重建，使用跨 profile 磁盘锁、哈希版本和原子替换。打开目录复用可选 `sessionController` 的公开原生打开接口。关闭功能释放工具、提示词与页面，取消整理并保留文件；删除不回写旧会话日志。
+[历史对话检索](../src/features/history-search/spec.md)拥有默认关闭的 `historySearchEnabled`，只注册一个 `power_dsh_history` 模型工具和读取策略。工具通过可选的原生 `sessionQuery.filterSessions` 按需筛选当前项目，优先读取 `readSession` 原始日志，无此能力时兼容 `readSurface`。仅投影用户／助手文本，支持消息时间及角色过滤，结果带消息序号、时间、数据范围和搜索覆盖数量；提示模型续查并检查后续纠正。关闭、服务替换和释放取消旧代际调用。独立于搜索弹窗，不跨功能引用实现，不新增索引、持久缓存或后台扫描。
 
 power-dsh 按用户特性组织 Host、Client、配置、协议、文案与测试，交付一个 Cordis bundle。目录契约与新增功能步骤见[特性模块约定](feature-modules.md)；每项功能的唯一主 Spec 位于模块目录，遵循[功能 Spec 规范](feature-spec.md)。
 
@@ -39,7 +33,7 @@ power-dsh 按用户特性组织 Host、Client、配置、协议、文案与测�
 
 每个特性的 `definition.ts` 是纯元数据，`config.ts` 拥有本功能 schema；有 Host 行为时由 `host.ts` 提供实例创建与具名方法。装配只组合这些声明，保留受控配置键、默认值与操作顺序。具体行为由[功能主 Spec](README.md#功能规格spec)维护。
 
-Host 负责持久配置、文件、进程、策略与安全数据投影；Client 负责设置贡献、页面、观察与交互。普通偏好通过原生 `configForms` 保存；精简等操作由设置界面通过 owner-only RPC 调用 Host 方法，不监听布尔配置异步执行。不注册 `power_dsh_settings` 对话工具，不向模型暴露插件偏好读写；记忆模块的 `power_dsh_memory` 工具独立保留。可选服务在特性内部子 context 接入，缺少辅助服务不应阻断其他入口。
+Host 负责持久配置、文件、进程、策略与安全数据投影；Client 负责设置贡献、页面、观察与交互。普通偏好通过原生 `configForms` 保存；精简等操作由设置界面通过 owner-only RPC 调用 Host 方法，不监听布尔配置异步执行。不注册 `power_dsh_settings` 对话工具，不向模型暴露插件偏好读写。可选服务在特性内部子 context 接入，缺少辅助服务不应阻断其他入口。
 
 特性内部 `rpc.ts` 同时供 Host 与 Client 使用，保持严格 codec、具名方法和 owner 校验，不暴露任意字符串分发接口。装配从选择的特性过滤稳定协议清单；Client 先 `remote.$mount`，再在依赖 `remote.powerDsh` 的子 context 中注册页面。运行时拒绝重复 id、配置键、设置项和 RPC；仓库检查还核对两端清单、Spec、源码依赖与文案。
 

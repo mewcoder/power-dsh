@@ -266,7 +266,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ## QwenLM/qwen-code 记忆系统
 
-「记忆」方向的机制设计研究，研究结论见[记忆功能研究](memory-research-2026-11-14.md)，当前实现以[主 Spec](../src/features/memory/spec.md)为准。仅作机制对照，没有复制代码、样式或依赖。
+「记忆」方向的机制设计研究，研究结论见[记忆功能研究](memory-research-2026-11-14.md)。仅作机制对照，没有复制代码、样式或依赖。
 
 | 参考仓库 | 提交 | 许可 | 参考内容 |
 | --- | --- | --- | --- |

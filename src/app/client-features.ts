@@ -6,10 +6,6 @@ import { rpc as taskModelsRpc } from '../features/task-models/rpc.ts';
 import { definition as homeWhaleDefinition } from '../features/home-whale/definition.ts';
 import { createClientFeature as homeWhale } from '../features/home-whale/client.ts';
 import { locales as homeWhaleLocales } from '../features/home-whale/locales.ts';
-import { createClientFeature as memory } from '../features/memory/client.ts';
-import { definition as memoryDefinition } from '../features/memory/definition.ts';
-import { locales as memoryLocales } from '../features/memory/locales.ts';
-import { rpc as memoryRpc } from '../features/memory/rpc.ts';
 import { definition as historySearchDefinition } from '../features/history-search/definition.ts';
 import { createClientFeature as historySearch } from '../features/history-search/client.ts';
 import { locales as historySearchLocales } from '../features/history-search/locales.ts';
@@ -111,7 +107,6 @@ import { rpc as webSearchRpc } from '../features/web-search/rpc.ts';
 export const clientFeatures: ClientFeatureSelection[] = [
   { definition: taskModelsDefinition, create: taskModels, locales: taskModelsLocales, rpc: taskModelsRpc },
   { definition: homeWhaleDefinition, create: homeWhale, locales: homeWhaleLocales, rpc: [] },
-  { definition: memoryDefinition, create: memory, locales: memoryLocales, rpc: memoryRpc },
   { definition: historySearchDefinition, create: historySearch, locales: historySearchLocales, rpc: [] },
   { definition: pluginUpdatesDefinition, create: pluginUpdates, locales: pluginUpdatesLocales, rpc: pluginUpdatesRpc },
   { definition: versionDisplayDefinition, create: versionDisplay, locales: versionDisplayLocales, rpc: [] },

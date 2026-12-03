@@ -2,7 +2,6 @@ import type { SkillCatalog, SkillDetail, SkillWorkspace, ExternalSkillCatalog, E
 import type { WindowsNotification, NotificationDelivery, NotificationCleared } from './wire.ts';
 import type { NotificationTransport, PluginRelease } from './wire.ts';
 import type { SearchContentResult } from './wire.ts';
-import type { MemoryCatalog, MemoryFileDetail, MemoryWriteResult, MemoryModels, MemoryCleanupPreview, MemoryCleanupResult, MemorySourceResult } from './wire.ts';
 import type { WebSearchCatalog, WebSearchProbe, WebSearchQuota } from './wire.ts';
 import type { TaskModelCatalog } from './wire.ts';
 
@@ -10,16 +9,6 @@ import type { TaskModelCatalog } from './wire.ts';
 export interface PowerDshMethods {
   readTaskModels(): Promise<TaskModelCatalog>;
   saveTaskModel(id: string, selection: string, revision: string): Promise<TaskModelCatalog>;
-  memoryCleanupModels(): Promise<MemoryModels>;
-  prepareMemoryCleanup(scope: string, model: string, token: string): Promise<MemoryCleanupPreview>;
-  cancelMemoryCleanup(token: string): Promise<boolean>;
-  applyMemoryCleanup(token: string): Promise<MemoryCleanupResult>;
-  listMemoryEntries(): Promise<MemoryCatalog>;
-  readMemoryEntry(scope: string, id: string): Promise<MemoryFileDetail>;
-  readMemorySource(scope: string, id: string, revision: string, offset: string): Promise<MemorySourceResult>;
-  deleteMemoryEntry(scope: string, id: string, revision: string): Promise<MemoryWriteResult>;
-  clearMemoryScope(scope: string, revision: string): Promise<MemoryWriteResult>;
-  openMemoryFolder(scope: string): Promise<boolean>;
   restartStatus(): Promise<RestartStatus>;
   restartApp(): Promise<RestartAccepted>;
   restartAfterUpdate(): Promise<RestartAccepted>;

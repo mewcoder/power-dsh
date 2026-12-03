@@ -119,7 +119,7 @@ test('settings default to General with custom wallpaper first in Interface', asy
     general: ['notificationSoundEnabled'],
     interface: ['wallpaperEnabled', 'homeWhaleFocusEnabled', 'showThinkingEffortSwitcher', 'showThemeSwitcher', 'showVersion', 'standalonePageEnabled', 'searchPopupEnabled'],
     enhancements: ['webSearchEnabled', 'taskModelsEnabled', 'historySearchEnabled'],
-    management: ['personalizationEnabled', 'memoryEnabled', 'skillManagerEnabled', 'mcpManagerEnabled', 'projectManagerEnabled', 'archiveManagerEnabled', 'usageStatsEnabled'],
+    management: ['personalizationEnabled', 'skillManagerEnabled', 'mcpManagerEnabled', 'projectManagerEnabled', 'archiveManagerEnabled', 'usageStatsEnabled'],
     simplify: ['blockOfficialAccount', 'blockOfficialSearch', 'blockOfficialTelemetry', 'blockTodo', 'blockPlan', 'blockGoal'],
     other: ['showRefreshButton', 'showRestartButton', 'blockDoubleClickRename'],
   };

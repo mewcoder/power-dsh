@@ -28,10 +28,6 @@ export interface Preferences {
   notificationSoundEnabled: boolean;
   notificationSound: string;
   personalizationEnabled: boolean;
-  memoryEnabled: boolean;
-  memoryAutoCapture: boolean;
-  memoryGlobalEnabled: boolean;
-  memoryWorkspaceEnabled: boolean;
   historySearchEnabled: boolean;
   skillManagerEnabled: boolean;
   disabledSkills: DisabledSkillPreference[];

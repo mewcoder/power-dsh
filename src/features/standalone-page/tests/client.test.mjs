@@ -30,18 +30,18 @@ test('the sidebar page switch owns the main panel and sidebar row and returns to
 });
 
 test('the standalone page contains only enabled feature pages in the agreed order', async () => {
-  const app = await mount({ featureIds: ['standalone-page', 'wallpaper', 'personalization', 'memory', 'skills', 'mcp', 'projects', 'archive', 'usage-stats'] });
+  const app = await mount({ featureIds: ['standalone-page', 'wallpaper', 'personalization', 'skills', 'mcp', 'projects', 'archive', 'usage-stats'] });
   try {
     app.set({
       wallpaperEnabled: true, personalizationEnabled: true,
       skillManagerEnabled: true, mcpManagerEnabled: true, projectManagerEnabled: true,
-      archiveManagerEnabled: true, usageStatsEnabled: true, memoryEnabled: true,
+      archiveManagerEnabled: true, usageStatsEnabled: true,
     });
     const sectionOrder = () => [...app.entries.entries()]
       .filter(([key]) => key.startsWith('settings.section:power-dsh-') && key !== 'settings.section:power-dsh-wallpaper')
       .sort(([, first], [, second]) => first.options.order - second.options.order)
       .map(([, entry]) => entry.options.label());
-    const expected = ['personalizationTab', 'memoryTab', 'skillsTab', 'mcpTab', 'projectsTab', 'archiveTab', 'usageTab'];
+    const expected = ['personalizationTab', 'skillsTab', 'mcpTab', 'projectsTab', 'archiveTab', 'usageTab'];
     assert.deepEqual(sectionOrder(), expected);
     app.set({ standalonePageEnabled: true });
     assert.deepEqual(tabs(app).map(label), expected);
@@ -54,10 +54,10 @@ test('the standalone page contains only enabled feature pages in the agreed orde
     }
     assert.equal(label(selected(app)), 'personalizationTab');
     assert.equal(app.renderStandalone().props['data-page'], 'personalization');
-    tabs(app)[2].props.onClick();
+    tabs(app).find(tab => label(tab) === 'skillsTab').props.onClick();
     const skillsNode = descendants(app.renderStandalone()).find(node => node.type.name === 'SkillsPage');
     assert.equal(app.renderComponent(skillsNode).props.className, 'power-dsh-page power-dsh-skills-page');
-    tabs(app)[6].props.onClick();
+    tabs(app).find(tab => label(tab) === 'usageTab').props.onClick();
     assert.equal(label(selected(app)), 'usageTab');
     assert.equal(app.renderStandalone().props['data-page'], 'usage');
     const usageNode = descendants(app.renderStandalone()).find(node => node.type.name === 'UsagePage');
@@ -136,47 +136,6 @@ test('the native segmented tabs receive controlled selection and scroll within t
     assert.equal(next.find(node => node.type === NativeSegmentedTabs).props.value, 'usage');
     assert.ok(next.some(node => node.props.role === 'tabpanel' && node.props.id === 'settings-test-panel-usage'));
     assert.deepEqual(scrollCalls, [{ block: 'nearest', inline: 'nearest' }]);
-  } finally {
-    app.unmount();
-  }
-});
-
-test('memory moves between settings and standalone with the same brain icon and preserves its configuration', async () => {
-  function NativeSegmentedTabs() { return null; }
-  const app = await mount({ featureIds: ['standalone-page', 'memory', 'usage-stats'], segmentedTabs: NativeSegmentedTabs });
-  try {
-    app.set({ memoryEnabled: true, memoryGlobalEnabled: false, memoryWorkspaceEnabled: true, usageStatsEnabled: true });
-    const settingsIcon = app.entries.get('settings.section.icon:power-dsh-memory');
-    const originalIcon = settingsIcon.component({ size: 16 });
-    const paths = icon => descendants(icon).filter(node => node.type === 'path').map(node => node.props.d);
-    assert.equal(originalIcon.props.viewBox, '0 0 24 24');
-    assert.deepEqual(paths(originalIcon).slice(0, 2), ['M12 18V5', 'M15 13a4.17 4.17 0 01-3-4 4.17 4.17 0 01-3 4']);
-    app.set({ standalonePageEnabled: true });
-    assert.equal(app.entries.has('settings.section:power-dsh-memory'), false);
-    assert.equal(app.entries.has('settings.section.icon:power-dsh-memory'), false);
-    let view = app.renderStandalone();
-    const native = descendants(view).find(node => node.type === NativeSegmentedTabs);
-    assert.deepEqual(Array.from(native.props.items, item => item.value), ['memory', 'usage']);
-    const memoryItem = native.props.items[0];
-    const icon = iconOf(memoryItem.label);
-    assert.deepEqual(paths(icon), paths(originalIcon));
-    const page = descendants(view).find(node => node.type.name === 'MemoryPage');
-    assert.ok(page);
-    const switches = descendants(app.renderComponent(page)).filter(node => node.props.role === 'switch');
-    assert.deepEqual(switches.map(node => node.props['aria-checked']), [true, false, true]);
-    app.resizeElement(view.props.ref.current, 960);
-    view = app.renderStandalone();
-    assert.equal(view.props['data-navigation'], 'side');
-    const memoryTab = tabs(app).find(tab => label(tab) === 'memoryTab');
-    assert.deepEqual(paths(iconOf(memoryTab)), paths(originalIcon));
-    app.set({ memoryEnabled: false });
-    assert.equal(app.renderStandalone().props['data-page'], 'usage');
-    assert.equal(tabs(app).some(tab => label(tab) === 'memoryTab'), false);
-    app.set({ memoryEnabled: true, standalonePageEnabled: false });
-    assert.ok(app.entries.has('settings.section:power-dsh-memory'));
-    assert.ok(app.entries.has('settings.section.icon:power-dsh-memory'));
-    const restored = descendants(app.renderMemory()).filter(node => node.props.role === 'switch');
-    assert.deepEqual(restored.map(node => node.props['aria-checked']), [true, false, true]);
   } finally {
     app.unmount();
   }
