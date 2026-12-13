@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import ToolsService, { defineTool } from '@deepseek-ai/dsh-tools';
+import { defineTool } from '@deepseek-ai/dsh-tools';
 import { GoalPolicy } from '../goal-policy.ts';
 import { OperationQueue } from '../../../shared/host/operation-queue.ts';
+import { mountTools } from '../../../../tests/helpers/tools-service.mjs';
 
 const require = createRequire(import.meta.resolve('@deepseek-ai/dsh-tools'));
 const { Context } = await import(pathToFileURL(require.resolve('@deepseek-ai/cordis')).href);
@@ -20,8 +21,7 @@ async function fixture(t, { blocked = false, preDisabled = false } = {}) {
   const root = new Context();
   t.after(() => root.fiber.dispose());
   root.reflect.provide('systemPrompt', { tools: () => () => {} });
-  await root.plugin(ToolsService);
-  const tools = root.get('tools');
+  const tools = await mountTools(root);
   const queue = new OperationQueue();
   const writes = [];
   const changed = [];

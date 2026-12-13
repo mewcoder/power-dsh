@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import ToolsService, * as toolsSdk from '@deepseek-ai/dsh-tools';
+import * as toolsSdk from '@deepseek-ai/dsh-tools';
 import { apply, inject } from '../../src/app/host.ts';
 import { HOST_FEATURES } from '../../src/app/host-features.ts';
+import { mountTools } from '../helpers/tools-service.mjs';
 
 const require = createRequire(import.meta.resolve('@deepseek-ai/dsh-tools'));
 const { Context } = await import(pathToFileURL(require.resolve('@deepseek-ai/cordis')).href);
@@ -16,7 +17,7 @@ test('the assembled Host restores native search and dispatches to the selected t
   const root = new Context();
   t.after(() => root.fiber.dispose());
   root.reflect.provide('systemPrompt', { tools: () => () => {} });
-  await root.plugin(ToolsService);
+  await mountTools(root);
   const tools = root.get('tools');
   const preferences = { blockOfficialSearch: true, webSearchEnabled: true,
     webSearchChain: [{ id: 'tavily-1', provider: 'tavily' }], webFetchChain: [] };

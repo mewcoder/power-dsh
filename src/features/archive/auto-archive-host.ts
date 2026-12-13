@@ -4,7 +4,7 @@ import type { LivePreferences } from '../../shared/types/preferences.ts';
 import { DAY_MS, idleSince, isTimestamp, normalizeDays } from './auto-archive-policy.ts';
 
 // The queue-time check depends on the verified WorkspaceRegistry implementation.
-const VERIFIED_RELEASE = '0.2.2-rc.1';
+const VERIFIED_RELEASES = new Set(['0.2.2-rc.1', '0.3.0-rc.1']);
 const ACTIVITY = 'workspace/session-activity';
 const skip = new Error('autoArchiveCandidateChanged');
 type Activity = readonly unknown[];
@@ -35,7 +35,7 @@ export function installAutoArchive(ctx: NativeContext, prefs: Preferences,
   ctx.inject(['workspaceRegistry', 'sessionController', 'sessionQuery', 'sessions', 'agents', 'configEditor', 'clientModules'], injected => {
     const child = injected as ArchiveContext;
     const { workspaceRegistry: registry, sessionQuery: query, sessionController: controller, sessions, agents, configEditor } = child;
-    if (child.clientModules?.graph().release?.version !== VERIFIED_RELEASE
+    if (!VERIFIED_RELEASES.has(child.clientModules?.graph().release?.version ?? '')
       || typeof child.waterfall !== 'function' || typeof query?.observeSession !== 'function'
       || typeof controller?.list !== 'function' || typeof sessions?.get !== 'function' || typeof agents?.get !== 'function'
       || typeof registry?.archiveSession !== 'function' || typeof registry.unarchiveSession !== 'function'

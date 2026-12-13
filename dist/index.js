@@ -1210,7 +1210,7 @@ var PluginReleases = class {
 };
 
 // package.json
-var version = "0.1.8";
+var version = "0.2.0";
 
 // src/features/plugin-updates/host.ts
 var host_exports$17 = /* @__PURE__ */ __exportAll({
@@ -5414,6 +5414,7 @@ var McpProviders = class {
 	closed;
 	ready = null;
 	native;
+	probeHost;
 	scopeOf;
 	scopeChainOf;
 	constructor(ctx, { ensureActive = () => {} } = {}) {
@@ -5439,10 +5440,12 @@ var McpProviders = class {
 		if (!tools) return [];
 		const scope = this.scopeOf(ctx);
 		const prefix = `mcp__${name}__`;
-		if (typeof tools.definitions === "function") {
-			const inherited = scope === void 0 ? /* @__PURE__ */ new Set() : new Set(tools.definitions(this.scopeChainOf(scope)[1]));
-			return tools.definitions(scope).filter((tool) => !inherited.has(tool) && tool.name.startsWith(prefix)).map((tool) => tool.name.slice(prefix.length)).filter(Boolean);
+		const definitions = typeof tools.definitions === "function" ? tools.definitions : typeof tools.getAll === "function" ? tools.getAll : void 0;
+		if (definitions) {
+			const inherited = scope === void 0 ? /* @__PURE__ */ new Set() : new Set(definitions.call(tools, this.scopeChainOf(scope)[1]).map((tool) => tool.name));
+			return definitions.call(tools, scope).filter((tool) => !inherited.has(tool.name) && tool.name.startsWith(prefix)).map((tool) => tool.name.slice(prefix.length)).filter(Boolean);
 		}
+		if (typeof tools.schemas !== "function") return [];
 		const parent = scope === void 0 ? void 0 : this.scopeChainOf(scope)[1];
 		return tools.schemas(scope).flatMap(({ name: fullName }) => {
 			if (!fullName.startsWith(prefix) || fullName.length === prefix.length) return [];
@@ -5666,11 +5669,19 @@ var McpProviders = class {
 	async probe(id) {
 		this.active();
 		const { config, ctx } = this.probeTarget(id);
+		const manager = id.startsWith("manager:") ? this.ctx.get("mcpManager") : void 0;
+		const target = manager ? this.managed().targets.find((row) => row.id === id) : void 0;
 		const native = this.native;
-		if (!config || typeof native?.probeServer !== "function") throw failure("mcpProbeFailed");
+		if (!config) throw failure("mcpProbeFailed");
 		let raw;
 		try {
-			raw = await native.probeServer(ctx ?? this.ctx, config, { timeoutMs: 15e3 });
+			if (target && typeof manager?.probe === "function") raw = await manager.probe(target.name, { timeoutMs: 15e3 });
+			else if (typeof native?.probeServer === "function") raw = await native.probeServer(ctx ?? this.ctx, config, { timeoutMs: 15e3 });
+			else {
+				this.probeHost ??= this.ctx.get("mcpClientHost") ?? (typeof native?.McpClientHost === "function" ? new native.McpClientHost(ctx ?? this.ctx) : void 0);
+				if (!this.probeHost) throw failure("mcpProbeFailed");
+				raw = await this.probeHost.probe(config, { timeoutMs: 15e3 });
+			}
 		} catch {
 			this.active();
 			throw failure("mcpProbeFailed");
@@ -7844,7 +7855,7 @@ function _usingCtx() {
 }
 
 // src/features/archive/auto-archive-host.ts
-const VERIFIED_RELEASE = "0.2.2-rc.1";
+const VERIFIED_RELEASES = /* @__PURE__ */ new Set(["0.2.2-rc.1", "0.3.0-rc.1"]);
 const ACTIVITY = "workspace/session-activity";
 const skip = /* @__PURE__ */ new Error("autoArchiveCandidateChanged");
 function installAutoArchive(ctx, prefs, { owner = ctx, ensureActive } = {}) {
@@ -7859,7 +7870,7 @@ function installAutoArchive(ctx, prefs, { owner = ctx, ensureActive } = {}) {
 	], (injected) => {
 		const child = injected;
 		const { workspaceRegistry: registry, sessionQuery: query, sessionController: controller, sessions, agents, configEditor } = child;
-		if (child.clientModules?.graph().release?.version !== VERIFIED_RELEASE || typeof child.waterfall !== "function" || typeof query?.observeSession !== "function" || typeof controller?.list !== "function" || typeof sessions?.get !== "function" || typeof agents?.get !== "function" || typeof registry?.archiveSession !== "function" || typeof registry.unarchiveSession !== "function" || typeof configEditor?.edit !== "function") return;
+		if (!VERIFIED_RELEASES.has(child.clientModules?.graph().release?.version ?? "") || typeof child.waterfall !== "function" || typeof query?.observeSession !== "function" || typeof controller?.list !== "function" || typeof sessions?.get !== "function" || typeof agents?.get !== "function" || typeof registry?.archiveSession !== "function" || typeof registry.unarchiveSession !== "function" || typeof configEditor?.edit !== "function") return;
 		const lifetime = new AbortController();
 		const { signal } = lifetime;
 		const days = () => normalizeDays(prefs.autoArchiveDays.get());

@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import ToolsService from '@deepseek-ai/dsh-tools';
 import { McpProviders } from '../mcp-providers.ts';
 import { OperationQueue } from '../../../shared/host/operation-queue.ts';
+import { mountTools } from '../../../../tests/helpers/tools-service.mjs';
 
 const require = createRequire(import.meta.resolve('@deepseek-ai/dsh-tools'));
 const { Context, Service } = await import(pathToFileURL(require.resolve('@deepseek-ai/cordis')).href);
@@ -29,7 +29,7 @@ async function fixture(t) {
   const root = new Context();
   t.after(() => root.fiber.dispose());
   root.reflect.provide('systemPrompt', { tools: () => () => {} });
-  await root.plugin(ToolsService);
+  await mountTools(root);
   const entries = [];
   const imports = [];
   let starts = 0;
@@ -274,6 +274,24 @@ test('definition enumeration does not invoke schema projection or execution gett
   assert.deepEqual(catalog.toolNames('safe'), ['visible']);
 });
 
+test('0.3 getAll enumeration excludes inherited names without schema projection', () => {
+  const calls = [];
+  const tools = {
+    getAll(scope) {
+      calls.push(scope);
+      return scope === 'child'
+        ? [{ name: 'mcp__safe__local' }, { name: 'mcp__safe__inherited' }, { name: 'mcp__other__foreign' }]
+        : [{ name: 'mcp__safe__inherited' }];
+    },
+    schemas() { assert.fail('0.3 hosts must not project schemas to list names.'); },
+  };
+  const catalog = new McpProviders({ get: () => tools });
+  catalog.scopeOf = () => 'child';
+  catalog.scopeChainOf = () => ['root', 'parent'];
+  assert.deepEqual(catalog.toolNames('safe'), ['local']);
+  assert.deepEqual(calls, ['parent', 'child']);
+});
+
 test('a legacy schema projection failure stays a failure instead of an empty tool list', async t => {
   const app = await fixture(t);
   app.root.get('tools').register({ name: 'unrelated_tool',
@@ -472,4 +490,24 @@ test('probe prefers an instance resolved config so schema defaults reach the nat
   assert.equal(received.serverName, 'resolved');
   assert.deepEqual(received.env, { SAFE: '1' });
   assert.deepEqual(received.args, ['serve']);
+});
+
+test('probe uses the 0.3 McpClientHost when the module no longer exports probeServer', async t => {
+  const app = await fixture(t);
+  const provider = await app.provider();
+  await provider.plugin(app.native, { serverName: 'host-probe', transport: 'stdio' });
+  const id = app.catalog.list().servers.find(row => row.name === 'host-probe').id;
+  const calls = [];
+  app.native.McpClientHost = class {
+    constructor(ctx) { calls.push(['construct', Boolean(ctx)]); }
+    async probe(config, options) {
+      calls.push(['probe', config.serverName, options.timeoutMs]);
+      return { ok: true, toolNames: ['one'], truncated: false, durationMs: 3, closeConfirmed: true };
+    }
+  };
+  assert.deepEqual(await app.catalog.probe(id), {
+    ok: true, toolNames: ['one'], truncated: false, durationMs: 3, cleanupFailed: false,
+  });
+  await app.catalog.probe(id);
+  assert.deepEqual(calls, [['construct', true], ['probe', 'host-probe', 15000], ['probe', 'host-probe', 15000]]);
 });

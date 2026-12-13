@@ -20,6 +20,7 @@ const combinations = {
   '0.2.1-rc.4': { cordis: '4.0.5', schema: '3.18.5' },
   '0.2.1-rc.5': { cordis: '4.0.5', schema: '3.18.5' },
   '0.2.2-alpha.2': { cordis: '4.0.6-alpha.1', schema: '3.18.6-alpha.1' },
+  '0.3.0-rc.1': { cordis: '4.2.0', schema: '3.20.0', focused: true },
 };
 const versions = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(combinations).filter(version => /^0\.2\.[01]-/.test(version));
 for (const version of versions) {
@@ -75,14 +76,30 @@ for (const version of versions) {
     await run(directory, 'install', npmCommand, npmArgs(['install', '--ignore-scripts', '--no-audit', '--no-fund', '--registry=https://registry.npmjs.org']));
     // Rebuild declarations against this isolated SDK, then verify freshness and behavior.
     await run(directory, 'build', npmCommand, npmArgs(['run', 'build']));
-    await run(directory, 'check', npmCommand, npmArgs(['run', 'check']));
+    if (combinations[version].focused) {
+      await run(directory, 'check-types', npmCommand, npmArgs(['run', 'check:types']));
+      await run(directory, 'check-static', process.execPath, ['scripts/check.mjs']);
+      await run(directory, 'focused-tests', process.execPath, ['--test',
+        'src/features/mcp/tests/mcp-providers.test.mjs',
+        'src/features/archive/tests/auto-archive-host.test.mjs',
+        'src/features/goal-blocking/tests/goal-policy.test.mjs',
+        'src/features/plan-blocking/tests/plan-policy.test.mjs',
+        'src/features/history-search/tests/host.test.mjs',
+      ]);
+    } else {
+      await run(directory, 'check', npmCommand, npmArgs(['run', 'check']));
+    }
     // Keep production imports unchanged while resolving the test's Context and
     // real Tools/Projection services from the historical SDK installation.
-    await run(directory, 'production-sdk-host', process.execPath, ['--test', 'tests/integration/host-wiring.test.mjs'], {
-      POWER_DSH_HOST_TEST_ENTRY: pathToFileURL(path.join(root, 'dist/index.js')).href,
-    });
+    if (!combinations[version].focused) {
+      await run(directory, 'production-sdk-host', process.execPath, ['--test', 'tests/integration/host-wiring.test.mjs'], {
+        POWER_DSH_HOST_TEST_ENTRY: pathToFileURL(path.join(root, 'dist/index.js')).href,
+      });
+    }
     result.passed = true;
-    console.log(`${version}: repository checks and production-SDK Host wiring passed.`);
+    console.log(combinations[version].focused
+      ? `${version}: focused repository checks and targeted behavior tests passed.`
+      : `${version}: repository checks and production-SDK Host wiring passed.`);
   } catch (error) {
     result.error = error.message;
     process.exitCode = 1;

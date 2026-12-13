@@ -6,15 +6,17 @@
 
 [自动化任务模型](../src/features/task-models/spec.md)与[首页鲸鱼触发](../src/features/home-whale/spec.md)使用 DSH 0.2.2-rc.1 的原生插件扩展点，均默认关闭；原生 Agent 首次模型请求及真实 Web 组合中的插件加载、配置持久化与动画已定向验证。较旧宿主的新功能、最终压缩包升级及桌面安装未由此验收；其他既有功能沿用下述历史证据。
 
+`0.2.0` 已解除 `0.3.0` 系列的安装上限。在本机 DSH `0.3.0-rc.1` 桌面版中已实际启用、加载设置页并核对 MCP 目录；隔离 SDK 回归覆盖 Tools 的 `getAll()`、MCP 的 `McpClientHost` 探测与自动归档队列。该结论不自动扩展到 `0.3` 的其他预发布版本或全部功能场景。
+
 升级到移除「记忆」功能的版本后，旧记忆开关退出配置架构。已保存的记忆文件和整理备份可分别从原来的 `$DSH_HOME/power-dsh/memory/` 和 `$DSH_HOME/power-dsh/memory-backups/` 目录访问。
 
-**最低已测基线为 `0.2.0-rc.1`，首版安装范围为 `>=0.2.0-rc.1 <0.3.0-0`，面向 DSH 桌面版。** 这是目标 `0.2.0` / `0.2.1` 分支最早的实际发行版，无须证明所有更早版本均不可用。安装门槛不等于范围内每版、每平台与每个功能场景都已完成实机验收；具体证据分别记录。
+**最低已测基线为 `0.2.0-rc.1`，当前安装范围为 `>=0.2.0-rc.1 <0.4.0-0`，面向 DSH 桌面版。** 这是目标 `0.2.0` / `0.2.1` 分支最早的实际发行版，无须证明所有更早版本均不可用。安装门槛不等于范围内每版、每平台与每个功能场景都已完成实机验收；具体证据分别记录。
 
 [2026-11-08 历史快照](compatibility-audit.md#sdk-验证方法与结果)覆盖两个分支的全部 12 个实际发行版；[2026-11-09 后续单版复测](compatibility-audit.md#后续单版复测)覆盖目录调整与清理修复时的 `0.2.0-rc.1`；[模块化后的回归](compatibility-audit.md#模块化与-npm-产物回归)分别验证 `0.2.0-rc.1` 和 `0.2.1-rc.5` 的隔离 SDK、生产 Host 装配及本地 npm 产物解析。[TS/tsdown 迁移后](compatibility-audit.md#typescript-与-tsdown-迁移)复验这两版 SDK，并验证独立 npm 消费者使用公开声明。测试对象、通过数量、方法和日志标识统一在调查中维护；单版结果不能扩展到其余版本，测试后的新增改动也不自动视为已测。
 
 标准 npm 包已完成独立生产依赖安装与公开入口验证。[2026-11-12 首版候选回归](compatibility-audit.md#2026-11-12-首版候选回归与实机反馈)在 `0.2.0-rc.1`、`0.2.1-rc.5` 分别通过 558 项测试与 7 项 Host 装配检查；macOS 的 `0.2.2-rc.1` 已验证 GitHub 来源安装、冷启动与 PowerDSH 设置入口，Windows 保留用户实际使用反馈。完整功能场景、各版本共享依赖身份和来源切换升级不因这些结果自动视为已验收。
 
-[包清单](../package.json)通过 `engines.dsh` 声明上述安装范围，并排除 `0.3.0` 系列及其预发布版本。开发 SDK 固定为 `0.2.2-rc.1`，不是最低版本的依据；旧宿主没有的接口也不会由普通 SDK 依赖自动补齐。
+[包清单](../package.json)通过 `engines.dsh` 声明上述安装范围，现包含 `0.3.0-rc.1` 及其后续 `0.3` 预发布版本。开发 SDK 固定为 `0.2.2-rc.1`，不是最低版本的依据；`0.3.0-rc.1` 另用隔离 SDK 与真实桌面安装核对。旧宿主没有的接口也不会由普通 SDK 依赖自动补齐。
 
 | 目标 | 支持结论与证据边界 |
 | --- | --- |
@@ -23,6 +25,7 @@
 | `0.2.2-alpha.2` | [历史 SDK 与 Host 装配回归](compatibility-audit.md#sdk-验证方法与结果)通过，完整宿主待测 |
 | `0.2.2-alpha.3` | 只有[标签接口证据](compatibility-audit.md#官方发行标签的接口证据)，没有独立完整测试 |
 | `0.2.2-rc.1` | 有历史 SDK 回归、源码链接安装及部分偏好读回；本轮补充 macOS GitHub 来源安装、冷启动和设置入口，见[本轮记录](compatibility-audit.md#2026-11-12-首版候选回归与实机反馈)；不是完整功能场景验收 |
+| `0.3.0-rc.1` | `0.2.0` 在 macOS 桌面版完成启用、设置页与 MCP 目录核对；0.3 SDK 的 Tools、MCP 客户端与自动归档定向回归通过。完整功能矩阵和 Windows／Linux 实机仍待逐项验收 |
 | 其他版本及后续发行 | 范围内未逐版实测，不从邻近版本外推；范围外按宿主版本检查机制拒绝安装或启动 |
 
 桌面平台分别维护证据：macOS 有本轮直接安装与运行验证；Windows 有用户实际使用反馈，但未补录确切版本及逐项验收；Linux 没有新增实机结果。不能把 Windows 写成从未使用，也不把一次使用扩写成全平台、全功能保证。
@@ -72,7 +75,7 @@ DSH `0.2.2-rc.1` 安装包已核对会话行事件标记，作为有限 DOM 例�
 
 ## MCP 连接状态与测试连接的新增范围与证据
 
-[MCP 管理](../src/features/mcp/spec.md)新增的真实连接状态与「测试连接」依赖 `@deepseek-ai/dsh-mcp-client` 的公开导出 `connectionStatusOf(fiber)`（句柄 `current()` / `onChange()`）与 `probeServer(ctx, config, options)`。接口依据为本机 DSH `0.2.2-rc.1` 桌面安装包中该包的构建产物与导出列表；`probeServer` 独立超时、只读连接、读取服务器身份与工具名后关闭、不注册工具，且不依赖 `mcpManager`，因此对 profile／preset／manager／运行时实例均可探测。旧宿主缺少这两个导出时，连接态回退到装载生命周期，`probeServer` 缺席或探测无法开始统一报 `mcpProbeFailed`，不影响目录、启停与详情。它不继承历史矩阵结论；本轮只完成源码、构建与行为测试，实际远端连接、真实页面的连接态与探测结果仍待实机验收，且不会为测试擅自启停用户真实 MCP。
+[MCP 管理](../src/features/mcp/spec.md)新增的真实连接状态与「测试连接」依赖 `@deepseek-ai/dsh-mcp-client` 的公开接口。`0.2.2-rc.1` 导出 `connectionStatusOf(fiber)`（句柄 `current()` / `onChange()`）与 `probeServer(ctx, config, options)`；`0.3.0-rc.1` 改为通过递归 `tools.getAll(scope)` 读取工具，并将探测迁到公开的 `McpClientHost.probe(config, options)`，不再从包根导出旧探测函数与状态查询。Mod 同时支持两代接口：有 `probeServer` 时沿用旧路径，只有 `McpClientHost` 时由插件上下文构造一次只读探测宿主；新版拿不到旧连接句柄，连接态退回 Loader 生命周期，不伪造状态。缺少全部探测入口时统一报 `mcpProbeFailed`，不影响目录、启停与详情。0.3 的实际页面、目录与本机 `magpie-web-search` 的「测试连接」均已核对，成功返回 2 个工具；其他真实配置仍须按各自服务验收，测试不会擅自启停用户真实 MCP。
 
 ## 侧边栏独立页面的新增范围与证据
 
@@ -98,8 +101,8 @@ DSH `0.2.2-rc.1` 安装包已核对会话行事件标记，作为有限 DOM 例�
 | 停用 Plan 模式 | [PlanPolicy](../src/features/plan-blocking/plan-policy.ts)的 ConfigEditor `entries()` / `edit()`、`agentPresets.compositionInventory()` 与全局 Plugin Manager | 只匹配 Plan 模块、保留嵌套 group 和 section、对新模式代际生效、不干预旧 Agent、不移除历史卡片 |
 | 停用 Goal 模式 | [GoalPolicy](../src/features/goal-blocking/goal-policy.ts)的模式声明编辑、分模块数量与启停状态读回、全局 Plugin Manager | 仅目标命令与工具，不卸载目标服务或续跑驱动，不改已有目标状态，旧模式代际保留 |
 | 技能管理 | [SkillPolicy](../src/features/skills/skill-policy.ts)的 `skills.registerProvider()` / `snapshot()`、`agentPresets.serviceFor()` / `acquireScope()` / `compositionInventory()`、`createScope()`、`workspaceRegistry.list()` | provider 生命周期、用户与工作区优先级、租约释放、模式服务隔离、导入工作区字段 |
-| MCP 目录与启停 | [McpPolicy](../src/features/mcp/mcp-policy.ts)与[McpProviders](../src/features/mcp/mcp-providers.ts)的 bundle rows、模式清单、Loader entries、Fiber、scope、原生 manager | `fiberPhase` / `fiberState` 含义、Fiber 数字状态映射、归属去重、工具作用域、配置修订与原生写后读回 |
-| 归档管理 | [ArchiveService](../src/features/archive/archive-service.ts)的 `workspaceController.follow()` / `unarchiveSession()`、`sessionQuery.readTitleSnapshots()`、`sessionController.list()` | 基线帧 `items` / `archivedSessionIds` 形状、工作区归属、标题/`updatedAt`/`createdAt`、服务缺席降级；永久删除使用已核对的单代 JSONL 与原生写锁；自动归档队列检查当前核对至 0.2.2-rc.1 |
+| MCP 目录与启停 | [McpPolicy](../src/features/mcp/mcp-policy.ts)与[McpProviders](../src/features/mcp/mcp-providers.ts)的 bundle rows、模式清单、Loader entries、Fiber、scope、原生 manager、`tools.definitions()` / `tools.getAll()` 与 `McpClientHost.probe()` | `fiberPhase` / `fiberState` 含义、Fiber 数字状态映射、归属去重、工具作用域、`0.2` 与 `0.3` 目录投影差异、配置修订与原生写后读回 |
+| 归档管理 | [ArchiveService](../src/features/archive/archive-service.ts)的 `workspaceController.follow()` / `unarchiveSession()`、`sessionQuery.readTitleSnapshots()`、`sessionController.list()` | 基线帧 `items` / `archivedSessionIds` 形状、工作区归属、标题/`updatedAt`/`createdAt`、服务缺席降级；永久删除使用已核对的单代 JSONL 与原生写锁；自动归档队列核对到 `0.3.0-rc.1` |
 | 工作区管理 | [ProjectsService](../src/features/projects/projects-service.ts)的 `workspaceController.follow()` / `delete()`、`sessionController.list()` | 基线帧 `items[].{workspaceId,title,path,sessionIds}` 形状、登记顺序、`delete` 只删登记并保留目录与会话、`list().items[].updatedAt` 与侧栏同源、服务缺席降级 |
 | 任务通知 | [通知投影](../src/features/notifications/notifications.ts)及 Host 注册、Client 的 `sessions.list` / `uiSession.sessionStatus` | 投影注册与释放、`turn/end` 原因、首次订阅基线、重连去重、提问与审批状态字段 |
 | 系统声音 | [SystemSounds](../src/features/notifications/system-sounds.ts)、`connection.isLoopback`、subprocess `resolveExecutable` / `spawn` 与托管句柄 | 本机识别、参数与取消语义、平台真实试听、远程界面不会在服务器播放 |

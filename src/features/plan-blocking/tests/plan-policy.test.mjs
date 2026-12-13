@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import ToolsService, { defineTool } from '@deepseek-ai/dsh-tools';
+import { defineTool } from '@deepseek-ai/dsh-tools';
 import { PlanPolicy } from '../plan-policy.ts';
 import { OperationQueue } from '../../../shared/host/operation-queue.ts';
+import { mountTools } from '../../../../tests/helpers/tools-service.mjs';
 
 // Resolve peers from Tools so real Cordis scopes share the SDK's registry symbols.
 const require = createRequire(import.meta.resolve('@deepseek-ai/dsh-tools'));
@@ -23,8 +24,7 @@ async function fixture(t, { blocked = false, preDisabled = false } = {}) {
   const root = new Context();
   t.after(() => root.fiber.dispose());
   root.reflect.provide('systemPrompt', { tools: () => () => {} });
-  await root.plugin(ToolsService);
-  const tools = root.get('tools');
+  const tools = await mountTools(root);
   assert.ok(tools, 'The installed Tools SDK must activate.');
   const queue = new OperationQueue();
   const writes = [];

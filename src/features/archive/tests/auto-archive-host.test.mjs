@@ -123,6 +123,14 @@ test('an unsupported version or the never setting performs no reads or writes', 
   assert.equal(f.raw.autoArchiveDays, 30);
 });
 
+test('the verified 0.3 release runs the same guarded automatic archive queue', async t => {
+  const f = fixture(t, { days: 30, version: '0.3.0-rc.1' });
+  f.start();
+  await f.tick(DAY_MS);
+  assert.deepEqual([...f.archived], ['idle']);
+  assert.deepEqual(f.calls.filter(([op]) => op === 'archive'), [['archive', 'idle']]);
+});
+
 test('only a live threshold change starts a fresh pass and disabling cancels it', async t => {
   const f = fixture(t, { days: 0 });
   f.start();

@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import ToolsService from '@deepseek-ai/dsh-tools';
 import { createHost } from '../host.ts';
 import { createHistoryTool } from '../tool.ts';
+import { mountTools } from '../../../../tests/helpers/tools-service.mjs';
 
 function fixture(t, { enabled = false, available = true } = {}) {
   const values = { historySearchEnabled: enabled };
@@ -162,7 +162,7 @@ test('real Tools SDK accepts history search and disposes its canonical output co
   const root = new Context();
   t.after(() => root.fiber.dispose());
   root.reflect.provide('systemPrompt', { tools: () => () => {} });
-  await root.plugin(ToolsService);
+  await mountTools(root);
   const tool = createHistoryTool(async () => JSON.stringify({ ok: true }));
   const release = root.get('tools').register(tool);
   assert.equal(root.get('tools').get('power_dsh_history').name, 'power_dsh_history');

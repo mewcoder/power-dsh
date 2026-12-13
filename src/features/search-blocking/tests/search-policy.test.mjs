@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import ToolsService, * as toolsSdk from '@deepseek-ai/dsh-tools';
+import * as toolsSdk from '@deepseek-ai/dsh-tools';
 import { SearchPolicy } from '../search-policy.ts';
 import { OperationQueue } from '../../../shared/host/operation-queue.ts';
 import { SEARCH_RPC } from '../../../app/rpc.ts';
+import { mountTools } from '../../../../tests/helpers/tools-service.mjs';
 
 const require = createRequire(import.meta.resolve('@deepseek-ai/dsh-tools'));
 const { Context } = await import(pathToFileURL(require.resolve('@deepseek-ai/cordis')).href);
@@ -23,8 +24,7 @@ async function fixture(t, { blocked = false } = {}) {
   const root = new Context();
   t.after(() => root.fiber.dispose());
   root.reflect.provide('systemPrompt', { tools: () => () => {} });
-  await root.plugin(ToolsService);
-  const tools = root.get('tools');
+  const tools = await mountTools(root);
   assert.ok(tools, 'The actual Tools service must start.');
   const queue = new OperationQueue();
   const values = { blockOfficialSearch: blocked, blockOfficialAccount: true, blockTodo: true,

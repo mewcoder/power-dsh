@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import ToolsService from '@deepseek-ai/dsh-tools';
+import { mountTools } from '../helpers/tools-service.mjs';
 import { apply, inject } from '../../src/index.ts';
 import { hostFeatures } from '../../src/app/host-features.ts';
 import { composeConfig } from '../../src/app/config.ts';
@@ -18,7 +18,7 @@ test('a selected Host assembly excludes unrelated capabilities and preserves the
   const root = new Context();
   t.after(() => root.fiber.dispose());
   root.reflect.provide('systemPrompt', { tools: () => () => {} });
-  await root.plugin(ToolsService);
+  await mountTools(root);
   await root.plugin(SessionProjectionRegistry);
   const values = { showVersion: false, showRefreshButton: false, blockOfficialAccount: false,
     notificationsEnabled: true, notificationSound: 'mac:Glass.aiff', blockDoubleClickRename: true };

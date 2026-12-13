@@ -16491,7 +16491,7 @@ html[data-windows-titlebar] .${names.frame}:not([data-sidebar-drawer]):has(> .po
 							t,
 							version,
 							namespace,
-							pluginVersion: "0.1.8",
+							pluginVersion: "0.2.0",
 							savePreference,
 							preferenceSlot: preferenceSlot$1,
 							get footerBusy() {

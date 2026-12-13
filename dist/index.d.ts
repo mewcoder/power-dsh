@@ -926,10 +926,13 @@ interface NativeTools {
     deny: string[];
   }): Release;
   get(name: string, scope?: unknown): unknown;
+  getAll?(scope?: unknown): {
+    name: string;
+  }[];
   definitions?(scope?: unknown): {
     name: string;
   }[];
-  schemas(scope?: unknown): {
+  schemas?(scope?: unknown): {
     name: string;
   }[];
 }
@@ -1010,6 +1013,14 @@ interface NativeServices {
       name: string;
       configured: boolean;
     }[];
+    probe?(name: string, options?: {
+      timeoutMs?: number;
+    }): Promise<unknown>;
+  } | undefined;
+  mcpClientHost: {
+    probe(config: NativePayload, options?: {
+      timeoutMs?: number;
+    }): Promise<unknown>;
   } | undefined;
 }
 interface NativeScope {

@@ -43,7 +43,7 @@
 归档页顶部固定一张「自动归档」卡片，位于页面标题与列表之间；该偏好只作用于本页，不在 **设置 → power-dsh** 主设置页重复出现，左侧也只有一个「归档」入口。
 
 - 右侧为原生 Menu 下拉，选项为「永不」与 7／14／30／60／90 天，默认「永不」。
-- 已核对的 0.2.2-rc.1 宿主在启动、阈值变化时及每天检查；只归档有明确最后活动时间、已超过阈值且未置顶、未运行的会话，跳过空白和子代理会话。其他宿主保留偏好；未核对其队列契约前不运行扫描。
+- 已核对的 0.2.2-rc.1 与 0.3.0-rc.1 宿主在启动、阈值变化时及每天检查；只归档有明确最后活动时间、已超过阈值且未置顶、未运行的会话，跳过空白和子代理会话。其他宿主保留偏好；未核对其队列契约前不运行扫描。
 - 保存失败在该行内显示共享错误反馈，并关联下拉控件；配置未就绪、只读、保存中或页面已卸载时禁止提交，权限变化关闭已展开菜单，旧菜单回调重新核对当前权限，连续选择只发起一次写入。
 
 扫描仅以列表作初筛，以原生会话观测核对真实活动；不能用创建时间替代未知的最近活动。原生归档队列中再次检查置顶、活动和阈值；已排队在归档之前的置顶会生效并挡住归档。归档后读回，发现迟到的活动变化时尝试取消归档。
@@ -55,7 +55,7 @@
 - 关闭开关即移除归档 Tab 与图标；卸载释放订阅与监听。归档数据、原生归档状态与开关偏好保留。
 - 连接来源在声明 `connection` 依赖的插件子上下文中取得，通过稳定快照交给页面；页面仅在挂载期间订阅代际变化，不直接读取未注入的服务，离开页面后不因重连或窗口聚焦继续刷新。
 - 恢复与自动归档走原生工作区接口。永久删除只处理核对过的转录文件，不清理附件、外部备份或已读副本。
-- 原生接口依据：已核对本机安装包 `0.2.2-rc.1` 的 `dsh-api-workspace-controller`、`dsh-workspace`、`dsh-api-session-controller` 与 `dsh-session-persistence`。展示复用 `workspaceController.follow`、`sessionQuery.readTitleSnapshots` 与 `sessionController.list`；恢复用 `workspaceController.unarchiveSession`。未取得此会话的实时 Cordis Inspect 工具。
+- 原生接口依据：已核对本机安装包 `0.2.2-rc.1` 与 `0.3.0-rc.1` 的 `dsh-api-workspace-controller`、`dsh-workspace`、`dsh-api-session-controller` 与 `dsh-session-persistence`。两版的归档集合、`archiveSession({ stopActivity })`、活动抑制与 `sessionQuery.observeSession` 形状一致；展示复用 `workspaceController.follow`、`sessionQuery.readTitleSnapshots` 与 `sessionController.list`，恢复用 `workspaceController.unarchiveSession`。
 - 写锁阻止其他写入者，不能锁住原生只读操作或恢复队列。暂存和归档状态不在同一事务；进程中断或回滚冲突时可能留下待恢复的暂存文件，不承诺跨进程原子删除。
 - 服务缺席（例如无 `workspaceController` 或 `sessionQuery` 的宿主）时，Host 方法抛 `archiveUnavailable`，页面显示「归档管理暂不可用」，不伪造空列表或成功状态。Host 通过可选 `ctx.inject` 获取服务，缺席不会阻止其余功能加载。
 

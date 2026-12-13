@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import ToolsService from '@deepseek-ai/dsh-tools';
+import { mountTools } from '../helpers/tools-service.mjs';
 const { apply, inject, Config } = await import(process.env.POWER_DSH_HOST_TEST_ENTRY ?? new URL('../../src/index.ts', import.meta.url));
 
 // The compatibility runner can load production dependencies with an older Host injector.
@@ -15,7 +15,7 @@ async function fixture(t, { hostWorkspace = true, managedId = 'power-dsh', persi
   const root = new Context();
   t.after(() => root.fiber.dispose());
   root.reflect.provide('systemPrompt', { tools: () => () => {} });
-  await root.plugin(ToolsService);
+  await mountTools(root);
   await root.plugin(SessionProjectionRegistry);
   const candidates = [{ name: 'memory-skill', description: 'Memory-only skill', source: 'runtime', provider: 'runtime',
     invocation: { modelInvocable: true, userInvocable: true } }];

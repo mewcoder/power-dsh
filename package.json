@@ -1,6 +1,6 @@
 {
   "name": "power-dsh",
-  "version": "0.1.8",
+  "version": "0.2.0",
   "license": "MIT",
   "private": true,
   "packageManager": "pnpm@12.5.1",
@@ -26,7 +26,7 @@
   "type": "module",
   "engines": {
     "node": ">=22",
-    "dsh": ">=0.2.0-rc.1 <0.3.0-0"
+    "dsh": ">=0.2.0-rc.1 <0.4.0-0"
   },
   "types": "./dist/index.d.ts",
   "exports": {
@@ -59,8 +59,8 @@
     "check:install": "node scripts/check-install.mjs"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-tools": ">=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-alpha.1 <0.2.2-0 || >=0.2.2-alpha.1 <0.3.0-0",
-    "@deepseek-ai/dsh-typert-protocol": ">=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-alpha.1 <0.2.2-0 || >=0.2.2-alpha.1 <0.3.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-alpha.1 <0.2.2-0 || >=0.2.2-alpha.1 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0",
+    "@deepseek-ai/dsh-typert-protocol": ">=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-alpha.1 <0.2.2-0 || >=0.2.2-alpha.1 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0",
     "@deepseek-ai/schemastery": ">=3.18.4 <4"
   },
   "peerDependenciesMeta": {

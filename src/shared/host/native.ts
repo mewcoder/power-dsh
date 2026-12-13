@@ -97,8 +97,9 @@ export interface NativeTools {
   guard(callback: (execution: { name: string }) => string | undefined): Release;
   restrict(options: { deny: string[] }): Release;
   get(name: string, scope?: unknown): unknown;
+  getAll?(scope?: unknown): { name: string }[];
   definitions?(scope?: unknown): { name: string }[];
-  schemas(scope?: unknown): { name: string }[];
+  schemas?(scope?: unknown): { name: string }[];
 }
 export interface NativeSettings {
   configure(options: { auto: boolean }): Release;
@@ -120,7 +121,12 @@ interface NativeServices {
   skills: NativeSkills; tools: NativeTools; settings: NativeSettings;
   subprocess: NativeSubprocess | undefined;
   fs: { resolve(path: string): Promise<unknown>; stat(path: unknown): Promise<unknown> } | undefined;
-  mcpManager: { config: { servers: LiveValue<Record<string, { enabled?: boolean; transport?: unknown }>> }; list(): { name: string; configured: boolean }[] } | undefined;
+  mcpManager: {
+    config: { servers: LiveValue<Record<string, { enabled?: boolean; transport?: unknown }>> };
+    list(): { name: string; configured: boolean }[];
+    probe?(name: string, options?: { timeoutMs?: number }): Promise<unknown>;
+  } | undefined;
+  mcpClientHost: { probe(config: NativePayload, options?: { timeoutMs?: number }): Promise<unknown> } | undefined;
 }
 export interface NativeScope { ctx: NativeContext; dispose(): Promise<void> }
 export type CreateScope = (ctx: NativeContext, key: unknown) => NativeScope;

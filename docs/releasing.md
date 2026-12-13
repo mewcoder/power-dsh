@@ -21,7 +21,7 @@
 | 简介 | 中文「dsh 增强插件。优雅克制，专注实效。让你的 dsh 更顺手、更高效。」；英文「A DeepSeek Harness (dsh) enhancement plugin. Minimal, elegant, yet deeply powerful. Making your dsh effortless and efficient.」 |
 | 分发附件名 | `power-dsh.tgz`，每版相同 |
 | 仓库地址 | `https://github.com/mewcoder/power-dsh`；origin 为 `https://github.com/mewcoder/power-dsh.git`，已核对实际改名 |
-| DSH 版本 | 最低已测基线 `0.2.0-rc.1`；`engines.dsh` 安装范围为 `>=0.2.0-rc.1 <0.3.0-0`，具体平台与功能验收见兼容记录 |
+| DSH 版本 | 最低已测基线 `0.2.0-rc.1`；`engines.dsh` 安装范围为 `>=0.2.0-rc.1 <0.4.0-0`，当前验证到 `0.3.0-rc.1`，具体平台与功能验收见兼容记录 |
 
 [包清单](../package.json)保留 `private: true`，防止误发布到 npm；它不阻止 GitHub 或 tarball 安装。保留 MIT 与 `dsh.bundle` 声明，Host 使用 ESM，Client 产物预先生成并随源码提交，安装阶段不构建。[更新日志](../CHANGELOG.md)保留「未发布」与版本记录；实际发布状态以 GitHub Release 和公开附件核验结果为准。新安装的 Loader 条目、设置命名空间、设置页 id、Host/Client 标识与 RPC 描述符统一为 `power-dsh`，对应技术形式为 `powerDsh`、`power_dsh`。
 
@@ -72,7 +72,7 @@ README 面向使用者，标题使用统一名称 `# power-dsh`，显示名、�
 
 ## DSH 兼容性
 
-兼容性是发版前置条件。接口依赖、支持结论、平台范围与升级要求见[版本兼容性](compatibility.md)，历史全矩阵与后续定向回归分别见[调查报告](compatibility-audit.md#sdk-验证方法与结果)。最低已测基线保持 `0.2.0-rc.1`，安装范围为 `>=0.2.0-rc.1 <0.3.0-0`；本轮 macOS GitHub 安装、冷启动与设置入口，以及 Windows 使用反馈见[首版候选记录](compatibility-audit.md#2026-11-12-首版候选回归与实机反馈)。范围内允许安装不代表所有平台、版本与功能场景均已实机验收；当前 SDK 版本也不是最低宿主要求。
+兼容性是发版前置条件。接口依赖、支持结论、平台范围与升级要求见[版本兼容性](compatibility.md)，历史全矩阵与后续定向回归分别见[调查报告](compatibility-audit.md#sdk-验证方法与结果)。最低已测基线保持 `0.2.0-rc.1`，安装范围为 `>=0.2.0-rc.1 <0.4.0-0`，当前验证到 `0.3.0-rc.1`；本轮 macOS GitHub 安装、冷启动与设置入口，以及 Windows 使用反馈见[首版候选记录](compatibility-audit.md#2026-11-12-首版候选回归与实机反馈)。范围内允许安装不代表所有平台、版本与功能场景均已实机验收；当前 SDK 版本也不是最低宿主要求。
 
 先完成兼容矩阵，再按验证结果填写 `engines.dsh` 并核对范围边界，README、更新日志、Release 和市场展示采用相同结论。DSH 安装和 profile 启动优先检查 `engines.dsh`，没有它时才检查 DSH peer 依赖；本包目前没有 DSH peer 范围，因此开发期间没有声明式宿主版本拦截。
 

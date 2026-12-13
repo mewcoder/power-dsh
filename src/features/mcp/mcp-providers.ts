@@ -92,6 +92,7 @@ export class McpProviders {
   closed: boolean;
   ready: Promise<void> | null = null;
   native: unknown;
+  probeHost: { probe(config: NativePayload, options?: { timeoutMs?: number }): Promise<unknown> } | undefined;
   scopeOf!: (ctx: NativeContext) => unknown;
   scopeChainOf!: (key: unknown) => unknown[];
   constructor(ctx: NativeContext, { ensureActive = () => {} }: LifecycleOptions = {}) {
@@ -122,13 +123,17 @@ export class McpProviders {
     if (!tools) return [];
     const scope = this.scopeOf(ctx);
     const prefix = `mcp__${name}__`;
-    if (typeof tools.definitions === 'function') {
-      const inherited = scope === undefined ? new Set() : new Set(tools.definitions(this.scopeChainOf(scope)[1]));
-      return tools.definitions(scope).filter(tool => !inherited.has(tool) && tool.name.startsWith(prefix))
+    const definitions = typeof tools.definitions === 'function' ? tools.definitions
+      : typeof tools.getAll === 'function' ? tools.getAll : undefined;
+    if (definitions) {
+      const inherited = scope === undefined ? new Set()
+        : new Set(definitions.call(tools, this.scopeChainOf(scope)[1]).map(tool => tool.name));
+      return definitions.call(tools, scope).filter(tool => !inherited.has(tool.name) && tool.name.startsWith(prefix))
         .map(tool => tool.name.slice(prefix.length)).filter(Boolean);
     }
     // Older hosts project schemas to enumerate names. Recover definition identity
     // through get(), since schema copies cannot identify inherited registrations.
+    if (typeof tools.schemas !== 'function') return [];
     const parent = scope === undefined ? undefined : this.scopeChainOf(scope)[1];
     return tools.schemas(scope).flatMap(({ name: fullName }) => {
       if (!fullName.startsWith(prefix) || fullName.length === prefix.length) return [];
@@ -300,12 +305,28 @@ export class McpProviders {
   async probe(id: string): Promise<McpProbe> {
     this.active();
     const { config, ctx } = this.probeTarget(id);
+    const manager = id.startsWith('manager:') ? this.ctx.get('mcpManager') : undefined;
+    const target = manager ? this.managed().targets.find(row => row.id === id) : undefined;
     const native = this.native as {
       probeServer?: (context: NativeContext, config: NativePayload, options?: { timeoutMs?: number }) => Promise<unknown>;
+      McpClientHost?: new (context: NativeContext) => {
+        probe(config: NativePayload, options?: { timeoutMs?: number }): Promise<unknown>;
+      };
     } | undefined;
-    if (!config || typeof native?.probeServer !== 'function') throw failure('mcpProbeFailed');
+    if (!config) throw failure('mcpProbeFailed');
     let raw: unknown;
-    try { raw = await native.probeServer(ctx ?? this.ctx, config, { timeoutMs: 15000 }); }
+    try {
+      if (target && typeof manager?.probe === 'function') {
+        raw = await manager.probe(target.name, { timeoutMs: 15000 });
+      } else if (typeof native?.probeServer === 'function') {
+        raw = await native.probeServer(ctx ?? this.ctx, config, { timeoutMs: 15000 });
+      } else {
+        this.probeHost ??= this.ctx.get('mcpClientHost')
+          ?? (typeof native?.McpClientHost === 'function' ? new native.McpClientHost(ctx ?? this.ctx) : undefined);
+        if (!this.probeHost) throw failure('mcpProbeFailed');
+        raw = await this.probeHost.probe(config, { timeoutMs: 15000 });
+      }
+    }
     catch { this.active(); throw failure('mcpProbeFailed'); }
     this.active();
     return normalizeProbe(raw);

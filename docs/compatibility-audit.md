@@ -8,6 +8,14 @@
 
 旧版没有 `tools.definitions()` 的阻碍已通过公开 `schemas()` / `get()` 适配，工具列表、作用域隔离及同名覆盖均保留，不读取私有注册表，也不为列目录连接 MCP。旧宿主内部生成 schema 会读取描述与参数，Mod 只消费名称、不保存或返回其余字段；这项取舍及失败语义已同步到 [MCP 规范](../src/features/mcp/spec.md)。此次不承诺尚未重新验证的 `0.1.7-rc.2`，也不把已发布版本的结果外推到未来的新 alpha / rc。
 
+### 0.2.0 DSH 0.3 兼容回归（2026-12-14）
+
+`0.2.0` 将 `engines.dsh` 上限从 `<0.3.0-0` 放宽到 `<0.4.0-0`，并针对 DSH `0.3.0-rc.1` 调整 MCP 工具枚举与只读探测。0.3 SDK 使用 Cordis `4.2.0`、Schemastery `3.20.0`，隔离副本完成构建、严格类型与静态检查；74 项定向测试通过，0 失败，覆盖 MCP 目录、`getAll()` 枚举、`McpClientHost.probe()` 探测、自动归档、Goal／Plan 精简与历史检索。汇总为 `summary-1797181151476.json`，原始日志在忽略目录 `.references/compatibility-tests/0.3.0-rc.1-KA6ljy/`。
+
+0.3 的 `dsh-mcp-client` 不再从包根导出 `connectionStatusOf` 与 `probeServer`，工具目录改用 `tools.getAll(scope)`，探测改用公开 `McpClientHost.probe()`；实现按运行时方法选择，旧版路径不变。新版拿不到旧连接句柄时只显示 Loader 生命周期，不伪造连接状态。完整功能矩阵、Windows／Linux 实机与历史版本全矩阵不因本次定向回归自动通过。
+
+同一候选源码已在本机 DSH `0.3.0-rc.1` 桌面版通过原生插件市场启用，卡片读回 `v0.2.0`；设置入口、六个分类页、侧栏独立 MCP 页与详情正常加载，`magpie-web-search` 显示 2 个工具。该条目的「测试连接」通过 `McpClientHost` 返回 2 个工具、耗时 137 ms，确认探测与列表均未回退到旧导出。测试未修改服务器开关或持久配置。
+
 ## 同类插件怎么声明
 
 下表是作者声明或本地参考快照所记录的支持范围，不是本项目复测过的兼容保证。不同插件的功能与依赖方式不同。
