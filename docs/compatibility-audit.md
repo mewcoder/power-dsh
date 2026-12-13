@@ -16,6 +16,8 @@
 
 同一候选源码已在本机 DSH `0.3.0-rc.1` 桌面版通过原生插件市场启用，卡片读回 `v0.2.0`；设置入口、六个分类页、侧栏独立 MCP 页与详情正常加载，`magpie-web-search` 显示 2 个工具。该条目的「测试连接」通过 `McpClientHost` 返回 2 个工具、耗时 137 ms，确认探测与列表均未回退到旧导出。测试未修改服务器开关或持久配置。
 
+发布提交 `2649e88f145fc6ab8d5cace2fd2e370f647b5caf` 已进入 main，annotated 标签 `v0.2.0` 指向同一提交。[Release workflow](https://github.com/mewcoder/power-dsh/actions/runs/49138213109)成功，[正式 Release](https://github.com/mewcoder/power-dsh/releases/tag/v0.2.0)已公开并设为 Latest，附件为 `power-dsh.tgz`。版本地址与 Latest 地址均可匿名下载且逐字节一致：43 个文件、2,746,316 字节，SHA-256 为 `20fefc4fd0d68617ba5306d9eb1454575c1168f863b1e767437fa375177d0808`，integrity 为 `sha512-bg8MvLGtFBrD4dInHGAK4D54M5KFmxdQHYe2AzShBd1sQOh7Xp2cA1YxU3kcCVYyxs9aGhOGa4/FJxLIaEIAfA==`。公开附件已用原生 CLI 安装到独立 profile，读回 `power-dsh@0.2.0` 与 DSH 安装范围；本机候选源码的桌面启用与 MCP 探测见上段。
+
 ## 同类插件怎么声明
 
 下表是作者声明或本地参考快照所记录的支持范围，不是本项目复测过的兼容保证。不同插件的功能与依赖方式不同。
