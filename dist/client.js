@@ -9720,7 +9720,8 @@ html[data-windows-titlebar] .${names.frame}:not([data-sidebar-drawer]):has(> .po
 					for (const element of next.keys()) if (element.matches(`.${names.centerCol}`)) next.set(element, "var(--dsw-alias-bg-base)");
 				}
 				for (const content of target.querySelectorAll("[data-conversation-content]")) {
-					const root = content.parentElement;
+					const parent = content.parentElement;
+					const root = content.matches("[data-conversation-variant=\"main\"]") && parent?.matches("[data-slot-factory=\"conversation.content\"][data-plugin=\"@deepseek-ai/dsh-client-ui-conversation\"]") && win.getComputedStyle(parent).display === "contents" ? parent.parentElement : parent;
 					if (!root?.matches("[data-phase]")) continue;
 					next.set(root, "transparent");
 					for (const seat of content.querySelectorAll("[data-composer-seat][data-conversation-region=\"composer\"]")) next.set(seat, "transparent");
@@ -9820,6 +9821,7 @@ html[data-windows-titlebar] .${names.frame}:not([data-sidebar-drawer]):has(> .po
 				"data-shell-bottom",
 				"data-rightbar-col",
 				"data-sidebar-drawer",
+				"data-conversation-variant",
 				"hidden",
 				"class",
 				"style"
@@ -16503,7 +16505,7 @@ html[data-windows-titlebar] .${names.frame}:not([data-sidebar-drawer]):has(> .po
 							t,
 							version,
 							namespace,
-							pluginVersion: "0.2.1",
+							pluginVersion: "0.2.2",
 							savePreference,
 							preferenceSlot: preferenceSlot$1,
 							get footerBusy() {

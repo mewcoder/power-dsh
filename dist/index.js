@@ -1210,7 +1210,7 @@ var PluginReleases = class {
 };
 
 // package.json
-var version = "0.2.1";
+var version = "0.2.2";
 
 // src/features/plugin-updates/host.ts
 var host_exports$17 = /* @__PURE__ */ __exportAll({

@@ -244,7 +244,10 @@ html[data-windows-titlebar] .${names.frame}:not([data-sidebar-drawer]):has(> .po
         }
       }
       for (const content of target.querySelectorAll<HTMLElement>('[data-conversation-content]')) {
-        const root = content.parentElement;
+        const parent = content.parentElement;
+        const root = content.matches('[data-conversation-variant="main"]')
+          && parent?.matches('[data-slot-factory="conversation.content"][data-plugin="@deepseek-ai/dsh-client-ui-conversation"]')
+          && win.getComputedStyle(parent).display === 'contents' ? parent.parentElement : parent;
         if (!root?.matches('[data-phase]')) continue;
         next.set(root, 'transparent');
         // The seat's bg-base fade otherwise paints a solid rectangle around the card.
@@ -317,7 +320,7 @@ html[data-windows-titlebar] .${names.frame}:not([data-sidebar-drawer]):has(> .po
   if (doc.head) observer.observe(doc.head, { childList: true, subtree: true, characterData: true });
   observer.observe(doc.body, { childList: true, subtree: true, attributes: true,
     attributeFilter: ['data-phase', 'data-global-panel', 'data-shell-overlay', 'data-shell-bottom', 'data-rightbar-col',
-      'data-sidebar-drawer', 'hidden', 'class', 'style'] });
+      'data-sidebar-drawer', 'data-conversation-variant', 'hidden', 'class', 'style'] });
   sync();
   const offAppearance = subscribeAppearance?.(() => {
     if (!disposed && current && readAppearance) applyAppearance(current.layer, readAppearance());

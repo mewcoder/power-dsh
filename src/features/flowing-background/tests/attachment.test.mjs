@@ -485,6 +485,26 @@ test('conversation and frame replacement restore old surfaces and keep only one 
   assert.equal(f.stops(), 2);
 });
 
+test('DSH 0.3 exposes the main conversation background through its verified factory wrapper', () => {
+  const f = fixture();
+  const { root, content } = f.makeFrame();
+  const wrapper = new Element('div', { 'data-slot-factory': 'conversation.content',
+    'data-plugin': '@deepseek-ai/dsh-client-ui-conversation' });
+  wrapper.display = 'contents';
+  content.setAttribute('data-conversation-variant', 'embedded');
+  wrapper.append(content);
+  root.append(wrapper);
+  root.style.setProperty('background-color', 'white');
+  const dispose = f.watch();
+  assert.equal(root.style.getPropertyValue('background-color'), 'white');
+  content.setAttribute('data-conversation-variant', 'main');
+  f.flush();
+  assert.equal(root.style.getPropertyValue('background-color'), 'transparent');
+  assert.equal(wrapper.style.getPropertyValue('background-color'), '');
+  dispose();
+  assert.equal(root.style.getPropertyValue('background-color'), 'white');
+});
+
 test('composer surroundings reveal the artwork in both themes while card and menu material stay native', () => {
   for (const base of ['#fff', '#151517']) {
     const f = fixture();
