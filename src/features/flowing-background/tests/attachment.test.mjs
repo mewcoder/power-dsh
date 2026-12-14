@@ -293,16 +293,36 @@ test('class mappings follow the actual npm and installed Desktop stylesheet hash
   }
 });
 
+test('DSH 0.3 renderer metadata resolves the same verified background surfaces', () => {
+  const f = fixture('PIRFFq', 'kB3qhq');
+  const { target } = f.makeFrame();
+  for (const [sheet, owner, path] of [
+    [f.layoutStyle, 'layout', 'AppFrame.module.css'],
+    [f.sidebarStyle, 'sidebar', 'SidebarRoot.module.css'],
+  ]) {
+    sheet.removeAttribute('data-plugin-css');
+    sheet.setAttribute('data-plugin', `@deepseek-ai/dsh-client-ui-${owner}`);
+    sheet.setAttribute('data-path', `src/client/${path}`);
+  }
+  const dispose = f.watch();
+  assert.equal(f.statuses.at(-1), 'attached');
+  assert.equal(target.style.getPropertyValue('isolation'), 'isolate');
+  dispose();
+  assert.equal(target.style.getPropertyValue('isolation'), '');
+});
+
 test('missing or ambiguous official style metadata is never guessed and late loading recovers', () => {
-  for (const reason of ['missing', 'wrong-owner', 'duplicate-sheet', 'duplicate-class']) {
+  for (const reason of ['missing', 'wrong-owner', 'duplicate-sheet', 'mixed-metadata', 'duplicate-class']) {
     const f = fixture('PIRFFq', 'kB3qhq');
     f.makeFrame();
     const original = f.layoutStyle.textContent;
     let extra;
     if (reason === 'missing') f.layoutStyle.remove();
     if (reason === 'wrong-owner') f.layoutStyle.setAttribute('data-plugin-css', 'unrelated/AppFrame.module.css');
-    if (reason === 'duplicate-sheet') {
-      extra = new Element('style', { 'data-plugin-css': '@deepseek-ai/dsh-client-ui-layout/AppFrame.module.css' });
+    if (reason === 'duplicate-sheet' || reason === 'mixed-metadata') {
+      extra = new Element('style', reason === 'duplicate-sheet'
+        ? { 'data-plugin-css': '@deepseek-ai/dsh-client-ui-layout/AppFrame.module.css' }
+        : { 'data-plugin': '@deepseek-ai/dsh-client-ui-layout', 'data-path': 'src/client/AppFrame.module.css' });
       extra.textContent = original; f.head.append(extra);
     }
     if (reason === 'duplicate-class') f.layoutStyle.textContent += '.other_frame{}';

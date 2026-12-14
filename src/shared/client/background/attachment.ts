@@ -20,9 +20,9 @@ interface NativeClasses {
   scrollFade: string | null; workspaceFade: WorkspaceFadeClasses | null;
 }
 const nativeStylesheets = {
-  layout: '@deepseek-ai/dsh-client-ui-layout/AppFrame.module.css',
-  sidebar: '@deepseek-ai/dsh-client-ui-sidebar/SidebarRoot.module.css',
-  workspace: '@deepseek-ai/dsh-client-ui-workspace/WorkspaceBrowser.module.css',
+  layout: ['@deepseek-ai/dsh-client-ui-layout', 'AppFrame.module.css', 'src/client/AppFrame.module.css'],
+  sidebar: ['@deepseek-ai/dsh-client-ui-sidebar', 'SidebarRoot.module.css', 'src/client/SidebarRoot.module.css'],
+  workspace: ['@deepseek-ai/dsh-client-ui-workspace', 'WorkspaceBrowser.module.css', 'src/client/rows/WorkspaceBrowser.module.css'],
 } as const;
 const failure = <S extends keyof FailureResults>(stage: S, check: string, result: FailureResults[S],
   expected?: string, actual?: string) =>
@@ -32,8 +32,9 @@ const failure = <S extends keyof FailureResults>(stage: S, check: string, result
 function nativeClasses(doc: Document): { classes: NativeClasses; failure?: never } | { classes: null; failure: AttachmentFailure } {
   let issue: AttachmentFailure | null = null;
   const read = (owner: keyof typeof nativeStylesheets, name: string, required = true) => {
-    const module = nativeStylesheets[owner];
-    const sheets = doc.querySelectorAll<HTMLStyleElement>(`style[data-plugin-css="${module}"]`);
+    const [plugin, legacyPath, path] = nativeStylesheets[owner];
+    const sheets = doc.querySelectorAll<HTMLStyleElement>(
+      `style[data-plugin-css="${plugin}/${legacyPath}"], style[data-plugin="${plugin}"][data-path="${path}"]`);
     if (sheets.length !== 1) {
       if (required) issue ??= failure('styles', `${owner}.stylesheet`, sheets.length ? 'ambiguous' : 'missing', '1', String(sheets.length));
       return null;

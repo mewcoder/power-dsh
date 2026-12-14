@@ -52,7 +52,7 @@
 
 既有适配器的安全失败阶段、检查标识、预期／实际值、样式所有权恢复与可选装饰处理继续适用，错误呈现归壁纸专页并遵循[错误处理规范](../../../docs/error-handling.md)。历史 [diagnostics.ts](diagnostics.ts)及其[测试](tests/diagnostics.test.mjs)保留诊断策略证据，不表示兼容模块运行时会注册原先的流动故障设置行。
 
-接口依据为已核对的 DSH `0.2.2-rc.1`：`shell.overlay` 的只读 slot 发现、官方安装包 AppFrame／SidebarRoot／WorkspaceBrowser 模块映射及上节语义结构核对。CSS Modules 哈希按当前官方样式元数据发现，同版本不同构建不硬编码；没有据此扩展跨版本兼容承诺。
+接口依据为 DSH `0.2.2-rc.1` 的 `shell.overlay` 只读 slot 发现与官方安装包，以及 DSH `0.3.0-rc.1` macOS 安装包的渲染器和模块元数据。上文三张官方样式表在 0.2 使用 `data-plugin-css`，在 0.3 使用精确的 `data-plugin` 包名和 `data-path` 路径，分别为 `src/client/AppFrame.module.css`、`src/client/SidebarRoot.module.css`、`src/client/rows/WorkspaceBrowser.module.css`。两种标记合并校验唯一性，仍以实际加载的官方样式和上节语义结构核对为准。
 
 ## 验收条件与实现定位
 

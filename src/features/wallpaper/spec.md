@@ -21,6 +21,8 @@
 
 ## 配置与兼容
 
+DSH `0.3.0-rc.1` 的渲染器改用包名和模块路径标识样式。壁纸和官网流动背景共享同一套[挂载适配](../flowing-background/spec.md)，兼容新旧官方样式标记，并保留框架唯一性及结构检查。
+
 `wallpaperEnabled` 为可选布尔字段，缺省表示尚未明确选择，新安装等效 false；缺省且旧 `flowingBackgroundEnabled=true` 时兼容为启用。用户第一次切换后保存明确 true/false，不再使用旧启用状态。关闭开关撤销未提交预览和媒体效果，移除原生壁纸入口与图标，保留当前选择、图片与调节值；不恢复另一个独立流动效果。
 
 `wallpaperSelection` 为可选字符串，取值为上述四项，新用户默认语义为 `none`；未知值（包含已移除的预制值）回退 `none`，不自动写盘或改成其他背景。缺省时按旧配置兼容：上一阶段已明确 `wallpaperEnabled=true` 则选 `custom`，保留自定义图片；否则旧 `flowingBackgroundEnabled=true` 时，旧 kind 为 `wallpaper` 选 `custom`，其他旧 kind 选 `flow`。新用户首次启用时明确保存 `none`，避免其启用开关被误判为旧自定义图片配置。启动读取兼容不自动写盘；显式保存的选择优先于所有旧类型字段。

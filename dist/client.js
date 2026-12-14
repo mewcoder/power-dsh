@@ -9466,9 +9466,21 @@ void main() {
 
 // src/shared/client/background/attachment.ts
 	const nativeStylesheets = {
-		layout: "@deepseek-ai/dsh-client-ui-layout/AppFrame.module.css",
-		sidebar: "@deepseek-ai/dsh-client-ui-sidebar/SidebarRoot.module.css",
-		workspace: "@deepseek-ai/dsh-client-ui-workspace/WorkspaceBrowser.module.css"
+		layout: [
+			"@deepseek-ai/dsh-client-ui-layout",
+			"AppFrame.module.css",
+			"src/client/AppFrame.module.css"
+		],
+		sidebar: [
+			"@deepseek-ai/dsh-client-ui-sidebar",
+			"SidebarRoot.module.css",
+			"src/client/SidebarRoot.module.css"
+		],
+		workspace: [
+			"@deepseek-ai/dsh-client-ui-workspace",
+			"WorkspaceBrowser.module.css",
+			"src/client/rows/WorkspaceBrowser.module.css"
+		]
 	};
 	const failure = (stage, check, result, expected, actual) => ({
 		state: "unavailable",
@@ -9484,8 +9496,8 @@ void main() {
 	function nativeClasses(doc) {
 		let issue = null;
 		const read = (owner, name, required = true) => {
-			const module = nativeStylesheets[owner];
-			const sheets = doc.querySelectorAll(`style[data-plugin-css="${module}"]`);
+			const [plugin, legacyPath, path] = nativeStylesheets[owner];
+			const sheets = doc.querySelectorAll(`style[data-plugin-css="${plugin}/${legacyPath}"], style[data-plugin="${plugin}"][data-path="${path}"]`);
 			if (sheets.length !== 1) {
 				if (required) issue ??= failure("styles", `${owner}.stylesheet`, sheets.length ? "ambiguous" : "missing", "1", String(sheets.length));
 				return null;
@@ -16491,7 +16503,7 @@ html[data-windows-titlebar] .${names.frame}:not([data-sidebar-drawer]):has(> .po
 							t,
 							version,
 							namespace,
-							pluginVersion: "0.2.0",
+							pluginVersion: "0.2.1",
 							savePreference,
 							preferenceSlot: preferenceSlot$1,
 							get footerBusy() {
