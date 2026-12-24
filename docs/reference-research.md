@@ -1,5 +1,9 @@
 # 参考研究
 
+## 自动化任务模型目录（2026-12-24）
+
+当前工具未提供 cordis_inspect_list。只读核对本机 DSH 0.3.0-rc.4 桌面发行包中 dsh-api-settings-controller 与 dsh-api-session-controller 的 lib/index.js，模型目录已移到 modelController.catalog，仍返回 groups、models 与 reasoning.efforts。另核对 dsh-schedule 的 catalog、resolve-agent 和提醒格式，以及 dsh-llm 的 resolveCallConfig。
+
 ## 自动化任务模型设置样式（2026-11-19）
 
 本轮 Inspect 搜索仍无可用工具，沿用下述官方固定提交，只读核对 `locale/src/client/LanguageRow.tsx` 及样式、`ui-theme/src/client/FontSizeRow.module.css` 和 `ui-settings-models/src/client/ModelsSection.module.css`。任务列表使用通用设置行的留白、分隔线与文字规格，模型和思考深度同排，按钮采用语言选择器的尺寸、主题填充和 regular 下箭头；菜单继续直接复用公共 Menu。保留自有作用域样式，不导入官方内部组件或 CSS，不修改宿主。

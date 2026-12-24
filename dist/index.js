@@ -332,39 +332,44 @@ function safeError(failure) {
 }
 function createHost$19(ctx, config, { owner, ensureActive }) {
 	const taskModels = new TaskModels(owner, config, ensureActive);
-	ctx.inject([
-		"schedule",
-		"sessionController",
-		"llm"
-	], (child) => {
-		const schedule = Reflect.get(child, "schedule");
-		const controller = child.sessionController;
-		const llm = Reflect.get(child, "llm");
-		if (!schedule?.catalog || !controller?.modelCatalog || !llm?.resolveCallConfig) return;
-		taskModels.runtime = {
-			tasks: () => schedule.catalog(),
-			catalog: () => controller.modelCatalog(),
-			resolve: (selection) => llm.resolveCallConfig(selection)
-		};
-		child.on("schedule/resolve-agent", async (_id, next) => {
-			const agent = await next();
-			try {
-				await taskModels.prepare(agent);
-			} catch (failure) {
-				throw safeError(failure);
-			}
-			return agent;
-		}, { prepend: true });
-		child.on("agent/inbox/inserted", ({ agent, message }) => taskModels.inserted(agent, message));
-		child.on("agent/pre-step", ({ agent }, next) => {
-			taskModels.check(agent);
-			return next();
-		}, { prepend: true });
-		child.effect(() => () => {
-			taskModels.runtime = null;
-			taskModels.clear();
+	function registerCatalog(service, method) {
+		ctx.inject([
+			"schedule",
+			service,
+			"llm"
+		], (child) => {
+			const schedule = Reflect.get(child, "schedule");
+			const controller = Reflect.get(child, service);
+			const catalog = controller?.[method];
+			const llm = Reflect.get(child, "llm");
+			if (taskModels.runtime || !schedule?.catalog || typeof catalog !== "function" || !llm?.resolveCallConfig) return;
+			taskModels.runtime = {
+				tasks: () => schedule.catalog(),
+				catalog: () => catalog.call(controller),
+				resolve: (selection) => llm.resolveCallConfig(selection)
+			};
+			child.on("schedule/resolve-agent", async (_id, next) => {
+				const agent = await next();
+				try {
+					await taskModels.prepare(agent);
+				} catch (failure) {
+					throw safeError(failure);
+				}
+				return agent;
+			}, { prepend: true });
+			child.on("agent/inbox/inserted", ({ agent, message }) => taskModels.inserted(agent, message));
+			child.on("agent/pre-step", ({ agent }, next) => {
+				taskModels.check(agent);
+				return next();
+			}, { prepend: true });
+			child.effect(() => () => {
+				taskModels.runtime = null;
+				taskModels.clear();
+			});
 		});
-	});
+	}
+	registerCatalog("modelController", "catalog");
+	registerCatalog("sessionController", "modelCatalog");
 	ctx.on("settings/document-updated", (namespace) => {
 		if (namespace === owner.fiber.entry.options.id) taskModels.clear();
 	});
@@ -1210,7 +1215,7 @@ var PluginReleases = class {
 };
 
 // package.json
-var version = "0.2.2";
+var version = "0.2.3";
 
 // src/features/plugin-updates/host.ts
 var host_exports$17 = /* @__PURE__ */ __exportAll({

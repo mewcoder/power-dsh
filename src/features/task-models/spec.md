@@ -22,7 +22,7 @@
 
 Inspect 工具当前不可用。接口依据为官方 DSH 0.2.2-rc.1 提交 fcc0ad462172522aaf5c93a7b2e01f6b9f0b0159：schedule.catalog、schedule/resolve-agent waterfall、agent/inbox/inserted、agent/pre-step、agent.model.select、sessionController.modelCatalog、llm.resolveCallConfig。列表状态和排序依据该版原生任务管理页及本机 DSH 0.2.2-rc.5 桌面发行包。schedule/resolve-agent 仅调用 next 后准备本次目标的选择；仅信任 source.kind=schedule 且符合原生固定 framing 的单条提醒，在 inbox 插入、driver 启动前选择模型。普通消息、批量已有会话提醒和无绑定任务不干预。模型不可用时阻止该会话的模型请求，显示可恢复错误，不偷偷改用默认模型；原生投递可能已记为完成，修正后需在原生任务页再次执行。
 
-服务缺席时页面报告不可用，不伪造空目录；不扫描会话内容、不增加计时调度或网络请求。事件、目标缓存和错误状态随子 context 释放。已激活的请求保持原生生命周期。
+DSH 0.3.0-rc.4 从 modelController.catalog 读取模型目录，旧版使用 sessionController.modelCatalog。读取、保存与执行共用同一目录接口，同时只注册一组任务监听。服务缺席时页面报告不可用，不伪造空目录；不扫描会话内容、不增加计时调度或网络请求。事件、目标缓存和错误状态随子 context 释放。已激活的请求保持原生生命周期。
 
 ## 验收条件与验证
 

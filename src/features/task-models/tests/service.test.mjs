@@ -139,24 +139,32 @@ test('configuration parser rejects unknown fields and forged prompt identifiers'
   assert.equal(reminderTaskId(reminder('task')), 'task');
 });
 
-test('host registers the native waterfall and selects in the inbox event before pre-step', async () => {
-  const app = fixture();
-  const listeners = new Map();
-  const cleanup = [];
-  const child = { ...app.ctx,
-    schedule: { catalog: app.service.runtime.tasks }, sessionController: { modelCatalog: async () => models },
-    llm: { resolveCallConfig: async () => {} },
-    on(event, listener) { listeners.set(event, listener); return () => listeners.delete(event); },
-    effect(callback) { const dispose = callback(); if (dispose) cleanup.push(dispose); },
-  };
-  const ctx = { ...child, inject(_dependencies, callback) { callback(child); } };
-  createHost(ctx, app.config, { owner: app.ctx, ensureActive: app.ensure });
-  const agent = await listeners.get('schedule/resolve-agent')('reserved', async () => app.agent);
-  listeners.get('agent/inbox/inserted')({ agent, message: reminder('task') });
-  assert.deepEqual(app.calls, [selection]);
-  assert.equal(listeners.get('agent/pre-step')({ agent }, () => 'request'), 'request');
-  for (const dispose of cleanup.reverse()) dispose();
-});
+for (const [name, controllers] of Object.entries({
+  legacy: { sessionController: { modelCatalog: async () => models } },
+  current: { sessionController: {}, modelController: { catalog: async () => models } },
+})) {
+  test(`${name} catalog supports reading, saving and selecting before pre-step`, async () => {
+    const app = fixture({ bindings: {} });
+    const listeners = new Map();
+    const cleanup = [];
+    const child = { ...app.ctx,
+      schedule: { catalog: app.service.runtime.tasks }, ...controllers,
+      llm: { resolveCallConfig: async () => {} },
+      on(event, listener) { listeners.set(event, listener); return () => listeners.delete(event); },
+      effect(callback) { const dispose = callback(); if (dispose) cleanup.push(dispose); },
+    };
+    const ctx = { ...child, inject(dependencies, callback) { if (dependencies.every(key => key in child)) callback(child); } };
+    const { taskModels } = createHost(ctx, app.config, { owner: app.ctx, ensureActive: app.ensure });
+    const catalog = await taskModels.catalog();
+    assert.equal(catalog.models[0].model, selection.model);
+    await taskModels.save('task', JSON.stringify(selection), catalog.revision);
+    const agent = await listeners.get('schedule/resolve-agent')('reserved', async () => app.agent);
+    listeners.get('agent/inbox/inserted')({ agent, message: reminder('task') });
+    assert.deepEqual(app.calls, [selection]);
+    assert.equal(listeners.get('agent/pre-step')({ agent }, () => 'request'), 'request');
+    for (const dispose of cleanup.reverse()) dispose();
+  });
+}
 
 test('RPC failures expose only safe product messages, never adapter or configuration diagnostics', async () => {
   const receiver = { run: operation => operation(), taskModels: {
