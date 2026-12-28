@@ -46,7 +46,7 @@ dsh plugin --profile desktop add github:mewcoder/power-dsh
 
 ## 要求
 
-DSH `>=0.2.0-rc.1 <0.4.0-0`，Node.js `>=22`。最低已测基线为 `0.2.0-rc.1`，桌面实测到 `0.3.0-rc.1`，自动化任务模型已适配 `0.3.0-rc.4` 的目录接口。各版本、平台与功能的验证范围见[兼容说明](docs/compatibility.md)。
+DSH `>=0.2.0-rc.1`，Node.js `>=22`。更高的 DSH 正式版和预发布版均可通过版本检查。桌面实测到 `0.3.0-rc.1`，自动化任务模型已适配 `0.3.0-rc.4` 的目录接口。各版本、平台与功能的验证范围见[兼容说明](docs/compatibility.md)。
 
 ## 更新记录
 

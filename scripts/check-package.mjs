@@ -37,6 +37,12 @@ try {
   const read = name => readFile(path.join(packageRoot, name), 'utf8');
   const manifest = JSON.parse(await read('package.json'));
   assert.equal(manifest.name, 'power-dsh');
+  assert.equal(manifest.engines.dsh, '>=0.2.0-rc.1', 'Only the minimum DSH version should gate installation.');
+  for (const name of ['@deepseek-ai/dsh-tools', '@deepseek-ai/dsh-typert-protocol']) {
+    const ranges = manifest.peerDependencies[name].split(/\s*\|\|\s*/);
+    assert.ok(ranges.includes(manifest.engines.dsh), `${name} must include the open-ended DSH range.`);
+  }
+  assert.equal(manifest.peerDependencies['@deepseek-ai/schemastery'], '>=3.18.4');
   const actual = await listFiles(packageRoot);
   assert.deepEqual(actual.sort(), [...files].sort(), 'Tarball contents differ from npm pack metadata.');
   for (const target of Object.values(manifest.exports)) {
